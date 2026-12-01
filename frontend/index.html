@@ -1,0 +1,2067 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="heroTitle1">An Nhiên Vegan Kitchen & Bakery | Ẩm Thực Thuần Chay Thanh Lành</title>
+  <meta name="description" content="Nhà hàng thuần chay & tiệm bánh không trứng sữa An Nhiên. Thưởng thức các món chay tinh khiết, đồ uống thảo mộc và bánh nướng hữu cơ dinh dưỡng." />
+
+  <!-- Google Fonts: Be Vietnam Pro & Playfair Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome 6 Free via CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Tailwind CSS v3 via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              bg: '#FAF9F5',
+              surface: '#EFF5E6',
+              sage: '#7A9163',
+              sageHover: '#687e53',
+              sageLight: '#A3B88C',
+              accent: '#E88D67',
+              accentHover: '#d97c55',
+              accentLight: '#F3A882',
+              text: '#263322',
+              muted: '#5A6B54'
+            }
+          },
+          fontFamily: {
+            sans: ['"Be Vietnam Pro"', 'Inter', 'sans-serif'],
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Thanh cuộn mềm mại */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FAF9F5;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #A3B88C;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #7A9163;
+    }
+    .scrollbar-none::-webkit-scrollbar {
+      display: none;
+    }
+    .scrollbar-none {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Hiệu ứng 3D hover nổi thẻ món ăn và tương tác người dùng */
+    .dish-card-3d {
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      transform-style: preserve-3d;
+      perspective: 1000px;
+    }
+    .dish-card-3d:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 0 20px 30px -10px rgba(122, 145, 99, 0.25), 0 10px 15px -5px rgba(232, 141, 103, 0.15);
+    }
+    .dish-img-pop {
+      transition: transform 0.4s ease-out;
+    }
+    .dish-card-3d:hover .dish-img-pop {
+      transform: scale(1.08) rotate(1deg);
+    }
+
+    /* Theme Modes */
+    body.theme-dark {
+      background-color: #1a1e19 !important;
+      color: #e5e9e1 !important;
+    }
+    body.theme-dark header {
+      background-color: rgba(26, 30, 25, 0.95) !important;
+      border-color: rgba(163, 184, 140, 0.2) !important;
+    }
+    body.theme-dark section, body.theme-dark div, body.theme-dark .bg-white {
+      background-color: #222920 !important;
+      color: #e5e9e1 !important;
+      border-color: rgba(255, 255, 255, 0.1) !important;
+    }
+    body.theme-dark input, body.theme-dark select, body.theme-dark textarea {
+      background-color: #2b3329 !important;
+      color: #ffffff !important;
+      border-color: rgba(255, 255, 255, 0.2) !important;
+    }
+    body.theme-tet {
+      background-color: #FFF8F0 !important;
+      background-image: radial-gradient(#E88D67 0.75px, transparent 0.75px) !important;
+      background-size: 24px 24px !important;
+    }
+    body.theme-vietnam {
+      background-color: #FDF9F2 !important;
+      border-top: 4px solid #DA251D;
+    }
+
+    /* Đảm bảo trạng thái nút Đăng nhập vs Menu Người dùng không bao giờ bị hiện đè lên nhau */
+    body.is-user-logged-in #btn-open-auth-modal {
+      display: none !important;
+    }
+    body.is-user-logged-in #header-user-menu {
+      display: inline-flex !important;
+    }
+    body:not(.is-user-logged-in) #header-user-menu {
+      display: none !important;
+    }
+  </style>
+
+  <!-- Bootloader i18n & Auth State tức thời: Đảm bảo setLanguage, toggleLanguage và Header UI chuẩn xác ngay khi trang tải -->
+  <script>
+    (function() {
+      // Nhận diện trạng thái đăng nhập tức thời
+      try {
+        var hasUser = localStorage.getItem("annhien_local_guest") || localStorage.getItem("annhien_current_user");
+        if (hasUser) {
+          if (document.body) {
+            document.body.classList.add("is-user-logged-in");
+          } else {
+            document.addEventListener("DOMContentLoaded", function() {
+              document.body && document.body.classList.add("is-user-logged-in");
+            });
+          }
+        }
+      } catch (e) {}
+      var currentLang = localStorage.getItem("annhien_lang") || "vi";
+      window.currentLanguage = currentLang;
+
+      function updatePills(lang) {
+        document.querySelectorAll(".lang-toggle-container").forEach(function(container) {
+          var viSpan = container.querySelector(".lang-vi");
+          var enSpan = container.querySelector(".lang-en");
+          if (lang === "vi") {
+            if (viSpan) viSpan.className = "lang-vi text-red-600 font-extrabold transition-colors px-1 cursor-pointer hover:opacity-80";
+            if (enSpan) enSpan.className = "lang-en text-slate-600 font-medium transition-colors px-1 cursor-pointer hover:opacity-80";
+          } else {
+            if (viSpan) viSpan.className = "lang-vi text-slate-600 font-medium transition-colors px-1 cursor-pointer hover:opacity-80";
+            if (enSpan) enSpan.className = "lang-en text-red-600 font-extrabold transition-colors px-1 cursor-pointer hover:opacity-80";
+          }
+        });
+      }
+
+      window.setLanguage = function(lang) {
+        if (lang !== "vi" && lang !== "en") lang = "vi";
+        window.currentLanguage = lang;
+        localStorage.setItem("annhien_lang", lang);
+        updatePills(lang);
+        window.dispatchEvent(new CustomEvent("languageChanged", { detail: { lang: lang } }));
+        if (typeof window.applyLanguageTranslations === "function") {
+          window.applyLanguageTranslations(lang);
+        }
+      };
+
+      window.toggleLanguage = function() {
+        var next = (window.currentLanguage === "vi") ? "en" : "vi";
+        window.setLanguage(next);
+      };
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", function() { updatePills(window.currentLanguage); });
+      } else {
+        updatePills(window.currentLanguage);
+      }
+    })();
+  </script>
+</head>
+<body class="bg-[#FAF9F5] text-[#263322] font-sans antialiased selection:bg-[#A3B88C]/30 selection:text-[#263322] min-h-screen flex flex-col">
+
+  <!-- Top Announcement Bar -->
+  <div class="bg-gradient-to-r from-[#7A9163] via-[#8FA377] to-[#7A9163] text-white text-xs py-2 px-4 text-center font-medium tracking-wide shadow-xs relative z-30">
+    <div class="container mx-auto flex items-center justify-between gap-2">
+      <div class="flex-1 flex items-center justify-center gap-2 sm:gap-6 text-[11px] sm:text-xs">
+        <span class="flex items-center gap-1.5"><i class="fa-solid fa-seedling text-amber-300"></i> <span data-i18n="badge1Title">100% Thuần Thực Vật Hữu Cơ</span></span>
+        <span class="hidden sm:inline-block opacity-60">•</span>
+        <span class="hidden sm:flex items-center gap-1.5"><i class="fa-solid fa-motorcycle text-amber-300"></i> <span data-i18n="badge4Title">Giao Nhanh Tận Nơi Trong 30 Phút</span></span>
+        <span class="hidden sm:inline-block opacity-60">•</span>
+        <span class="flex items-center gap-1.5"><i class="fa-solid fa-cake-candles text-amber-300"></i> <span data-i18n="badge3Title">Bánh Nướng Mới Không Trứng Sữa Mỗi Ngày</span></span>
+        <span class="hidden md:inline-block opacity-60">•</span>
+        <button type="button" onclick="window.openLoyaltyPolicyModal()" class="hidden md:inline-flex items-center gap-1 text-amber-200 hover:text-white underline font-semibold transition cursor-pointer">
+          <i class="fa-solid fa-crown text-amber-300"></i>
+          <span>Ưu Đãi Hội Viên 4 Bậc</span>
+        </button>
+      </div>
+
+      <!-- Nút Chuyển Đổi Ngôn Ngữ VI / EN (Đúng 100% chuẩn pill hình ảnh đính kèm) -->
+      <div 
+        class="lang-toggle-container inline-flex items-center px-3 py-1 rounded-full border border-orange-200/80 bg-white/95 hover:bg-white text-xs font-bold shadow-xs cursor-pointer transition select-none flex-shrink-0"
+        title="Chuyển đổi Ngôn ngữ / Switch Language"
+        onclick="window.toggleLanguage && window.toggleLanguage()"
+      >
+        <span class="lang-vi text-red-600 font-extrabold transition-colors px-1 cursor-pointer hover:opacity-80" data-lang="vi" onclick="event.stopPropagation(); window.setLanguage && window.setLanguage('vi')">VI</span>
+        <span class="text-gray-400 mx-0.5 font-light select-none">/</span>
+        <span class="lang-en text-slate-600 font-medium transition-colors px-1 cursor-pointer hover:opacity-80" data-lang="en" onclick="event.stopPropagation(); window.setLanguage && window.setLanguage('en')">EN</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Header Navigation -->
+  <header class="sticky top-0 z-40 bg-[#FAF9F5]/95 backdrop-blur-md border-b border-[#A3B88C]/20 transition-all duration-300">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      
+      <!-- Logo Thương Hiệu -->
+      <a href="#" class="flex items-center gap-3 group">
+        <div class="w-11 h-11 rounded-2xl bg-[#7A9163] text-white flex items-center justify-center text-xl shadow-md group-hover:scale-105 transition-transform">
+          <i class="fa-solid fa-leaf"></i>
+        </div>
+        <div>
+          <span class="font-serif text-xl sm:text-2xl font-bold tracking-tight text-[#263322] group-hover:text-[#7A9163] transition-colors block leading-tight">
+            An Nhiên
+          </span>
+          <span class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-widest text-[#5A6B54] block">
+            Vegan Kitchen & Bakery
+          </span>
+        </div>
+      </a>
+
+      <!-- Desktop Nav Menu -->
+      <nav class="hidden md:flex items-center space-x-7 text-sm font-semibold text-[#5A6B54]">
+        <a href="#menu" class="hover:text-[#7A9163] transition-colors" data-i18n="navMenu">Thực Đơn</a>
+        <a href="#about" class="hover:text-[#7A9163] transition-colors" data-i18n="navAbout">Về Chúng Tôi</a>
+        <a href="#community" class="hover:text-[#7A9163] transition-colors flex items-center gap-1.5">
+          <span data-i18n="navCommunity">Diễn Đàn</span>
+          <span class="px-1.5 py-0.5 rounded-full bg-[#E88D67] text-white text-[10px] font-bold">Mới</span>
+        </a>
+        <a href="#reservation" class="hover:text-[#7A9163] transition-colors" data-i18n="navReservation">Đặt Bàn</a>
+        <a href="#track-order" class="hover:text-[#7A9163] transition-colors" data-i18n="navTrack">Tra Cứu Đơn</a>
+      </nav>
+
+      <!-- Header Action Buttons & User Menu -->
+      <div class="flex items-center space-x-2 sm:space-x-3 relative">
+        
+        <!-- Loa Thông Báo Ưu Đãi / Khuyến Mãi (Realtime Sync từ Admin) -->
+        <div class="relative">
+          <button 
+            type="button" 
+            id="btn-announcement-speaker"
+            class="relative p-2.5 rounded-full bg-[#EFF5E6] hover:bg-[#A3B88C]/30 text-[#7A9163] transition-colors cursor-pointer"
+            title="Thông báo khuyến mãi & sự kiện mới"
+          >
+            <i class="fa-solid fa-bullhorn text-base"></i>
+            <span id="announcement-count-badge" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center animate-pulse">
+              0
+            </span>
+          </button>
+
+          <!-- Dropdown danh sách thông báo -->
+          <div id="announcements-dropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-[#A3B88C]/30 z-50 p-4 overflow-hidden">
+            <div class="flex items-center justify-between pb-3 border-b border-gray-100">
+              <h4 class="font-bold text-sm text-[#263322] flex items-center gap-2">
+                <i class="fa-solid fa-bullhorn text-[#E88D67]"></i>
+                <span data-i18n="speakerTitle">Bản Tin & Ưu Đãi Nhà Hàng</span>
+              </h4>
+              <span class="text-[10px] text-gray-400">Thời gian thực</span>
+            </div>
+            <div id="announcements-dropdown-list" class="max-h-80 overflow-y-auto divide-y divide-gray-100 text-xs">
+              <div class="py-6 text-center text-gray-400">Chưa có thông báo mới nào</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Nút Đăng Nhập / Đăng Ký (Khi chưa đăng nhập) -->
+        <button 
+          type="button" 
+          id="btn-open-auth-modal"
+          class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white hover:bg-gray-50 text-[#263322] border border-[#A3B88C]/40 text-xs font-bold transition shadow-2xs"
+          title="Tài khoản khách hàng"
+        >
+          <i class="fa-solid fa-circle-user text-sm text-[#7A9163]"></i>
+          <span data-i18n="loginRegister">Đăng nhập</span>
+        </button>
+
+        <!-- Menu Người Dùng Đã Đăng Nhập -->
+        <div id="header-user-menu" class="hidden flex items-center gap-2 bg-[#EFF5E6] px-2.5 py-1.5 rounded-full border border-[#A3B88C]/40">
+          <div id="btn-open-user-profile" class="flex items-center gap-1.5 cursor-pointer hover:opacity-80 transition" title="Bấm vào để xem và chỉnh sửa Hồ sơ cá nhân">
+            <span id="header-user-sticker" class="text-lg">🥑</span>
+            <span id="header-user-name" class="text-xs font-bold text-[#263322] max-w-[90px] truncate">
+              Khách hàng
+            </span>
+          </div>
+          <button 
+            type="button" 
+            id="btn-user-logout"
+            class="text-gray-400 hover:text-red-500 text-xs ml-1 transition p-1"
+            title="Đăng xuất"
+          >
+            <i class="fa-solid fa-right-from-bracket"></i>
+          </button>
+        </div>
+
+        <!-- Nút Giỏ Hàng -->
+        <button 
+          type="button" 
+          class="cart-open-btn relative p-2.5 rounded-full bg-[#EFF5E6] hover:bg-[#A3B88C]/30 text-[#263322] transition-colors cursor-pointer"
+          title="Mở giỏ hàng"
+          aria-label="Giỏ hàng"
+        >
+          <i class="fa-solid fa-basket-shopping text-lg"></i>
+          <span class="cart-count-badge hidden absolute -top-1 -right-1 w-5 h-5 rounded-full bg-[#E88D67] text-white text-[11px] font-bold flex items-center justify-center shadow-sm">
+            0
+          </span>
+        </button>
+
+        <!-- Nút Đặt Bàn Nhanh -->
+        <a 
+          href="#reservation" 
+          class="hidden lg:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#7A9163] hover:bg-[#687e53] text-white text-xs font-bold shadow-md shadow-[#7A9163]/25 transition-all hover:scale-102"
+        >
+          <i class="fa-solid fa-calendar-check text-xs"></i>
+          <span data-i18n="bookTableNow">Đặt Bàn</span>
+        </a>
+
+        <!-- Mobile Menu Toggle -->
+        <button 
+          type="button" 
+          id="mobile-menu-toggle"
+          class="md:hidden p-2.5 rounded-xl bg-white border border-gray-200 text-[#263322] hover:bg-gray-50 transition"
+          aria-label="Mở Menu di động"
+        >
+          <i class="fa-solid fa-bars text-lg"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav Dropdown -->
+    <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-gray-200 px-4 py-4 space-y-3 shadow-lg">
+      <a href="#menu" class="mobile-nav-link block text-sm font-semibold text-[#5A6B54] hover:text-[#7A9163] py-2" data-i18n="navMenu">Thực Đơn Quán</a>
+      <a href="#about" class="mobile-nav-link block text-sm font-semibold text-[#5A6B54] hover:text-[#7A9163] py-2" data-i18n="navAbout">Triết Lý Ẩm Thực</a>
+      <a href="#community" class="mobile-nav-link block text-sm font-semibold text-[#5A6B54] hover:text-[#7A9163] py-2" data-i18n="navCommunity">Diễn Đàn Cộng Đồng</a>
+      <a href="#reservation" class="mobile-nav-link block text-sm font-semibold text-[#5A6B54] hover:text-[#7A9163] py-2" data-i18n="navReservation">Đặt Bàn Trước</a>
+      <a href="#track-order" class="mobile-nav-link block text-sm font-semibold text-[#5A6B54] hover:text-[#7A9163] py-2" data-i18n="navTrack">Tra Cứu Tiến Độ Đơn</a>
+      <div class="pt-2 border-t border-gray-100 flex gap-2">
+        <button 
+          type="button" 
+          onclick="window.openAuthModal ? window.openAuthModal('login') : null" 
+          class="w-full text-center py-2.5 rounded-xl bg-[#EFF5E6] text-[#7A9163] font-bold text-xs border border-[#A3B88C]/30"
+        >
+          <i class="fa-solid fa-user mr-1"></i><span data-i18n="loginRegister">Tài Khoản</span>
+        </button>
+        <a href="admin.html" class="w-full text-center py-2.5 rounded-xl bg-gray-100 text-[#5A6B54] font-semibold text-xs" data-i18n="adminPortal">
+          Admin Portal
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Banner Section -->
+  <section class="relative overflow-hidden py-12 sm:py-18 lg:py-24 bg-gradient-to-b from-[#EFF5E6]/60 via-[#FAF9F5] to-[#FAF9F5]">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        
+        <!-- Cột Nội Dung Giới Thiệu -->
+        <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#EFF5E6] text-[#5A6B54] text-xs font-bold border border-[#A3B88C]/40">
+            <i class="fa-solid fa-sparkles text-[#7A9163]"></i>
+            <span data-i18n="heroBadge">Ẩm Thực Chay Thanh Tịnh & Lành Mạnh</span>
+          </div>
+
+          <h1 class="font-serif text-3xl sm:text-5xl lg:text-6xl font-bold text-[#263322] leading-[1.18]">
+            <span data-i18n="heroTitle1">Món Chay Thanh Lành,</span> <br />
+            <span class="text-[#7A9163] italic" data-i18n="heroTitle2">Nuôi Dưỡng Thân & Tâm</span>
+          </h1>
+
+          <p class="text-sm sm:text-base text-[#5A6B54] leading-relaxed max-w-2xl mx-auto lg:mx-0" data-i18n="heroDesc">
+            Chào mừng bạn đến với <strong>An Nhiên</strong>. Từng bát phở nấm thảo mộc thơm lành, tách trà thanh nhiệt hay chiếc bánh ngọt ngào không trứng sữa đều được chuẩn bị với 100% nguyên liệu thuần thực vật tự nhiên, mang lại sự an yên và tràn đầy năng lượng tươi mới.
+          </p>
+
+          <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2">
+            <a 
+              href="#menu" 
+              class="px-8 py-3.5 rounded-full bg-[#E88D67] hover:bg-[#d97c55] text-white font-bold text-sm shadow-lg shadow-[#E88D67]/30 transition-all hover:-translate-y-0.5 flex items-center gap-2"
+            >
+              <span data-i18n="exploreMenu">Khám Phá Thực Đơn</span>
+              <i class="fa-solid fa-arrow-down text-xs"></i>
+            </a>
+            <a 
+              href="#reservation" 
+              class="px-8 py-3.5 rounded-full bg-white hover:bg-gray-50 text-[#263322] font-bold text-sm border border-[#A3B88C]/40 shadow-sm transition-all hover:-translate-y-0.5 flex items-center gap-2"
+            >
+              <i class="fa-solid fa-chair text-[#7A9163]"></i>
+              <span data-i18n="bookTableBtn">Đặt Bàn Ăn Ngay</span>
+            </a>
+          </div>
+
+          <!-- 4 Cam kết chất lượng -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-8 border-t border-[#A3B88C]/20 text-left">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-[#EFF5E6] text-[#7A9163] flex items-center justify-center text-lg flex-shrink-0">
+                <i class="fa-solid fa-leaf"></i>
+              </div>
+              <div>
+                <h4 class="text-xs font-bold text-[#263322]" data-i18n="badge1Title">100% Thuần Chay</h4>
+                <p class="text-[11px] text-gray-500" data-i18n="badge1Desc">Hữu cơ tự nhiên</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-[#EFF5E6] text-[#7A9163] flex items-center justify-center text-lg flex-shrink-0">
+                <i class="fa-solid fa-wheat-awn-circle-exclamation"></i>
+              </div>
+              <div>
+                <h4 class="text-xs font-bold text-[#263322]" data-i18n="badge2Title">Không Trứng Sữa</h4>
+                <p class="text-[11px] text-gray-500" data-i18n="badge2Desc">Lành sạch dị ứng</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-[#EFF5E6] text-[#7A9163] flex items-center justify-center text-lg flex-shrink-0">
+                <i class="fa-solid fa-cake-candles"></i>
+              </div>
+              <div>
+                <h4 class="text-xs font-bold text-[#263322]" data-i18n="badge3Title">Bánh Nướng Tươi</h4>
+                <p class="text-[11px] text-gray-500" data-i18n="badge3Desc">Mới mỗi sáng</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-[#EFF5E6] text-[#7A9163] flex items-center justify-center text-lg flex-shrink-0">
+                <i class="fa-solid fa-truck-fast"></i>
+              </div>
+              <div>
+                <h4 class="text-xs font-bold text-[#263322]" data-i18n="badge4Title">Giao 30 Phút</h4>
+                <p class="text-[11px] text-gray-500" data-i18n="badge4Desc">Nóng sốt tận tay</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cột Ảnh Bìa Minh Họa -->
+        <div class="lg:col-span-5 relative">
+          <div class="relative mx-auto max-w-md lg:max-w-none">
+            <div class="absolute -top-6 -left-6 w-72 h-72 bg-[#EFF5E6] rounded-full filter blur-3xl opacity-70 -z-10"></div>
+            <div class="absolute -bottom-6 -right-6 w-72 h-72 bg-[#F3A882]/20 rounded-full filter blur-3xl opacity-60 -z-10"></div>
+
+            <div class="rounded-3xl overflow-hidden shadow-2xl border-4 border-white">
+              <img 
+                src="https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=1000&q=80" 
+                alt="Ẩm thực chay An Nhiên" 
+                class="w-full h-[380px] sm:h-[460px] object-cover hover:scale-105 transition-transform duration-700"
+              />
+            </div>
+
+            <div class="absolute -bottom-5 -left-5 bg-white/95 backdrop-blur-md p-4 rounded-2xl border border-[#A3B88C]/30 shadow-xl flex items-center gap-3 max-w-xs">
+              <div class="w-10 h-10 rounded-full bg-[#E88D67] text-white flex items-center justify-center text-lg">
+                <i class="fa-solid fa-heart"></i>
+              </div>
+              <div>
+                <p class="text-xs font-bold text-[#263322]">Công Thức Độc Bản</p>
+                <p class="text-[11px] text-[#5A6B54]">Hạt điều, yến mạch & thảo mộc thơm</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Menu Section -->
+  <section id="menu" class="py-16 sm:py-24 bg-[#FAF9F5] border-t border-[#A3B88C]/20">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <!-- Tiêu đề Section -->
+      <div class="text-center max-w-3xl mx-auto space-y-3 mb-10">
+        <span class="text-xs font-bold uppercase tracking-widest text-[#7A9163] block" data-i18n="menuSubtitle">
+          Thực Đơn Thuần Chay
+        </span>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-[#263322]" data-i18n="menuTitle">
+          Tinh Tuyển Ẩm Thực Thanh Tịnh
+        </h2>
+        <p class="text-sm text-[#5A6B54]" data-i18n="menuDesc">
+          Món ăn nóng sốt, trà sữa thực vật mát lành và các món bánh nướng thủ công tinh tế. Hãy chọn món yêu thích của bạn!
+        </p>
+      </div>
+
+      <!-- 4 Tabs Danh Mục Lớn -->
+      <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-8">
+        <button 
+          type="button" 
+          data-category="all"
+          class="category-tab-btn px-5 py-2.5 rounded-full bg-[#7A9163] text-white font-semibold text-xs sm:text-sm transition-all shadow-md flex items-center gap-2"
+        >
+          <i class="fa-solid fa-utensils"></i>
+          <span data-i18n="catAll">Tất Cả Món</span>
+        </button>
+        <button 
+          type="button" 
+          data-category="food"
+          class="category-tab-btn px-5 py-2.5 rounded-full bg-white text-[#5A6B54] font-semibold text-xs sm:text-sm hover:bg-[#EFF5E6] transition-all border border-[#A3B88C]/30 flex items-center gap-2"
+        >
+          <i class="fa-solid fa-bowl-rice"></i>
+          <span data-i18n="catFood">Thức Ăn Thuần Chay</span>
+        </button>
+        <button 
+          type="button" 
+          data-category="drink"
+          class="category-tab-btn px-5 py-2.5 rounded-full bg-white text-[#5A6B54] font-semibold text-xs sm:text-sm hover:bg-[#EFF5E6] transition-all border border-[#A3B88C]/30 flex items-center gap-2"
+        >
+          <i class="fa-solid fa-mug-hot"></i>
+          <span data-i18n="catDrink">Đồ Uống Thuần Chay</span>
+        </button>
+        <button 
+          type="button" 
+          data-category="cake"
+          class="category-tab-btn px-5 py-2.5 rounded-full bg-white text-[#5A6B54] font-semibold text-xs sm:text-sm hover:bg-[#EFF5E6] transition-all border border-[#A3B88C]/30 flex items-center gap-2"
+        >
+          <i class="fa-solid fa-cake-candles"></i>
+          <span data-i18n="catCake">Bánh Thuần Chay</span>
+        </button>
+      </div>
+
+      <!-- Thanh Tìm Kiếm & Lọc Nhãn Dinh Dưỡng -->
+      <div class="bg-white p-4 rounded-3xl border border-[#A3B88C]/30 shadow-xs mb-10 flex flex-col md:flex-row gap-4 items-center justify-between">
+        <div class="relative w-full md:w-80">
+          <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+          <input 
+            type="text" 
+            id="menu-search-input"
+            data-i18n-placeholder="searchPlaceholder"
+            placeholder="Tìm theo tên món, nguyên liệu..." 
+            class="w-full pl-10 pr-4 py-2.5 rounded-full bg-[#FAF9F5] border border-gray-200 text-xs sm:text-sm focus:outline-none focus:border-[#7A9163] focus:ring-2 focus:ring-[#A3B88C]/20"
+          />
+        </div>
+
+        <div class="flex items-center gap-2 overflow-x-auto w-full md:w-auto scrollbar-none pb-1 md:pb-0">
+          <span class="text-xs font-bold text-gray-400 whitespace-nowrap hidden sm:inline" data-i18n="filterByTag">Lọc theo nhãn:</span>
+          <button type="button" data-tag="all" class="tag-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#263322] text-white whitespace-nowrap transition" data-i18n="tagAll">
+            Tất cả
+          </button>
+          <button type="button" data-tag="Best-seller" class="tag-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#EFF5E6] text-[#5A6B54] hover:bg-[#263322] hover:text-white whitespace-nowrap transition" data-i18n="tagBestseller">
+            Best-seller
+          </button>
+          <button type="button" data-tag="Không Gluten" class="tag-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#EFF5E6] text-[#5A6B54] hover:bg-[#263322] hover:text-white whitespace-nowrap transition" data-i18n="tagGlutenFree">
+            Không Gluten
+          </button>
+          <button type="button" data-tag="Ít đường" class="tag-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#EFF5E6] text-[#5A6B54] hover:bg-[#263322] hover:text-white whitespace-nowrap transition" data-i18n="tagLowSugar">
+            Ít đường
+          </button>
+          <button type="button" data-tag="Hữu cơ" class="tag-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#EFF5E6] text-[#5A6B54] hover:bg-[#263322] hover:text-white whitespace-nowrap transition" data-i18n="tagOrganic">
+            Hữu cơ
+          </button>
+          <button type="button" data-tag="Món mới" class="tag-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#EFF5E6] text-[#5A6B54] hover:bg-[#263322] hover:text-white whitespace-nowrap transition" data-i18n="tagNew">
+            Món mới
+          </button>
+        </div>
+      </div>
+
+      <!-- Trạng thái Đang Tải -->
+      <div id="menu-loading" class="text-center py-16">
+        <i class="fa-solid fa-spinner fa-spin text-3xl text-[#7A9163] mb-3"></i>
+        <p class="text-sm font-medium text-[#5A6B54]" data-i18n="loadingMenu">Đang tải thực đơn tươi mới từ nhà hàng...</p>
+      </div>
+
+      <!-- Lưới Món Ăn (Menu Grid - Render động từ Firestore qua js/user.js có hiệu ứng nổi 3D) -->
+      <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8"></div>
+
+      <!-- Trạng thái Không có món nào phù hợp -->
+      <div id="menu-empty" class="hidden text-center py-16 bg-white rounded-3xl border border-[#A3B88C]/30 p-8 max-w-lg mx-auto">
+        <div class="w-16 h-16 rounded-full bg-[#EFF5E6] text-[#7A9163] flex items-center justify-center text-2xl mx-auto mb-3">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </div>
+        <h3 class="text-base font-bold text-[#263322]" data-i18n="noDishFound">Không tìm thấy món ăn phù hợp</h3>
+        <p class="text-xs text-gray-500 mt-1" data-i18n="noDishDesc">Bạn vui lòng thử tìm từ khóa khác hoặc chuyển danh mục nhé!</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- About Section -->
+  <section id="about" class="py-16 sm:py-24 bg-[#EFF5E6]/50 border-t border-[#A3B88C]/20">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        
+        <div class="lg:col-span-6 space-y-6">
+          <span class="text-xs font-bold uppercase tracking-widest text-[#7A9163] block" data-i18n="aboutSubtitle">
+            Triết Lý An Nhiên
+          </span>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-[#263322]" data-i18n="aboutTitle">
+            Ẩm Thực Thuần Chay Bắt Nguồn Từ Tình Yêu Cuộc Sống
+          </h2>
+          <p class="text-sm sm:text-base text-[#5A6B54] leading-relaxed" data-i18n="aboutP1">
+            Chúng tôi tin rằng bữa ăn thuần chay không chỉ là kiêng thịt cá, mà là một lối sống thanh tao, kết nối con người với thiên nhiên. Từng giọt nước dùng phở được hầm kiên nhẫn từ củ quả tươi, từng chiếc bánh tiramisu được đánh bông mịn từ hạt điều ngâm mềm lên men.
+          </p>
+          <div class="space-y-3 pt-2 text-sm text-[#263322]">
+            <div class="flex items-center gap-3">
+              <i class="fa-solid fa-circle-check text-[#7A9163]"></i>
+              <span data-i18n="aboutCheck1">Nguyên liệu tươi mua trực tiếp từ nông trại hữu cơ mỗi sớm.</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <i class="fa-solid fa-circle-check text-[#7A9163]"></i>
+              <span data-i18n="aboutCheck2">100% không bột ngọt nhân tạo, không chất bảo quản công nghiệp.</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <i class="fa-solid fa-circle-check text-[#7A9163]"></i>
+              <span data-i18n="aboutCheck3">Tiệm bánh độc lập hoàn toàn không trứng, không bơ sữa động vật.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 grid grid-cols-2 gap-4">
+          <img 
+            src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=600&q=80" 
+            alt="Món ăn hữu cơ" 
+            class="rounded-3xl object-cover h-64 w-full shadow-md"
+          />
+          <img 
+            src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80" 
+            alt="Món chay tươi ngon" 
+            class="rounded-3xl object-cover h-64 w-full shadow-md mt-6"
+          />
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================================== -->
+  <!-- PHÂN HỆ DIỄN ĐÀN CỘNG ĐỒNG THUẦN CHAY (#community)              -->
+  <!-- =============================================================== -->
+  <section id="community" class="py-16 sm:py-24 bg-[#FAF9F5] border-t border-[#A3B88C]/20">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-5xl">
+      
+      <!-- Tiêu đề Diễn đàn & Nút Tạo bài viết mới -->
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 mb-10 pb-6 border-b border-[#A3B88C]/20">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-[#7A9163] block" data-i18n="communitySubtitle">
+            Giao Lưu & Chia Sẻ
+          </span>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-[#263322]" data-i18n="communityTitle">
+            Diễn Đàn Cộng Đồng Ẩm Thực Thuần Chay
+          </h2>
+          <p class="text-xs sm:text-sm text-[#5A6B54] mt-1" data-i18n="communityDesc">
+            Nơi chia sẻ cảm nhận món ăn mới, công thức nấu chay tại nhà, và những câu chuyện nuôi dưỡng thân tâm an lành.
+          </p>
+        </div>
+
+        <button 
+          type="button" 
+          id="btn-open-create-post"
+          onclick="window.openCreatePostModal()"
+          class="px-5 py-3 rounded-full bg-[#7A9163] hover:bg-[#687e53] text-white text-xs sm:text-sm font-bold shadow-md transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer hover:scale-102"
+        >
+          <i class="fa-solid fa-pen-to-square"></i>
+          <span data-i18n="writePostBtn">Tạo Bài Viết Mới</span>
+        </button>
+      </div>
+
+      <!-- Danh sách bài viết cộng đồng (Realtime Firestore qua js/user.js) -->
+      <div id="community-posts-list" class="space-y-6">
+        <div class="text-center py-12 text-gray-400">
+          <i class="fa-solid fa-spinner fa-spin text-2xl text-[#7A9163] mb-2"></i>
+          <p class="text-xs">Đang tải bản tin cộng đồng An Nhiên...</p>
+        </div>
+      </div>
+
+      <!-- Nút hiển thị thêm bài viết -->
+      <div class="text-center pt-8">
+        <button 
+          type="button" 
+          id="btn-load-more-posts" 
+          class="px-6 py-2.5 rounded-full bg-white text-[#5A6B54] hover:bg-[#EFF5E6] hover:text-[#7A9163] text-xs font-bold border border-[#A3B88C]/30 shadow-xs transition"
+          data-i18n="showMorePosts"
+        >
+          <i class="fa-solid fa-rotate-right mr-1.5 text-xs"></i>
+          Hiển thị thêm bài viết khác
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Reservation Section -->
+  <section id="reservation" class="py-16 sm:py-24 bg-[#EFF5E6]/40 border-t border-[#A3B88C]/20">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-4xl mx-auto bg-white rounded-3xl p-6 sm:p-10 border border-[#A3B88C]/30 shadow-xl">
+        
+        <div class="text-center max-w-xl mx-auto mb-8 space-y-2">
+          <span class="text-xs font-bold uppercase tracking-widest text-[#7A9163]" data-i18n="reservationSubtitle">
+            Trải Nghiệm Không Gian An Yên
+          </span>
+          <h2 class="font-serif text-3xl font-bold text-[#263322]" data-i18n="reservationTitle">
+            Đặt Bàn Trước Tại An Nhiên
+          </h2>
+          <p class="text-xs sm:text-sm text-[#5A6B54]" data-i18n="reservationDesc">
+            Để nhà hàng chuẩn bị chu đáo nhất cho bữa tiệc của bạn và người thân, xin vui lòng để lại thông tin đặt chỗ dưới đây.
+          </p>
+        </div>
+
+        <form id="reservation-form" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-[#263322] mb-1.5"><span data-i18n="resFullName">Họ và tên của bạn</span> <span class="text-red-500">*</span></label>
+              <input 
+                type="text" 
+                id="res-name" 
+                required 
+                data-i18n-placeholder="resNamePlaceholder"
+                placeholder="Ví dụ: Nguyễn Văn An" 
+                class="w-full px-4 py-2.5 text-sm rounded-xl bg-[#FAF9F5] border border-gray-200 focus:outline-none focus:border-[#7A9163]"
+              />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-[#263322] mb-1.5"><span data-i18n="resPhone">Số điện thoại liên hệ</span> <span class="text-red-500">*</span></label>
+              <input 
+                type="tel" 
+                id="res-phone" 
+                required 
+                data-i18n-placeholder="resPhonePlaceholder"
+                placeholder="Ví dụ: 0912345678" 
+                class="w-full px-4 py-2.5 text-sm rounded-xl bg-[#FAF9F5] border border-gray-200 focus:outline-none focus:border-[#7A9163]"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-[#263322] mb-1.5"><span data-i18n="resDate">Ngày dùng bữa</span> <span class="text-red-500">*</span></label>
+              <input 
+                type="date" 
+                id="res-date" 
+                required 
+                class="w-full px-4 py-2.5 text-sm rounded-xl bg-[#FAF9F5] border border-gray-200 focus:outline-none focus:border-[#7A9163]"
+              />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-[#263322] mb-1.5"><span data-i18n="resTime">Giờ dùng bữa</span> <span class="text-red-500">*</span></label>
+              <select 
+                id="res-time" 
+                required 
+                class="w-full px-4 py-2.5 text-sm rounded-xl bg-[#FAF9F5] border border-gray-200 focus:outline-none focus:border-[#7A9163]"
+              >
+                <option value="11:00">11:00 (Trưa)</option>
+                <option value="11:30">11:30 (Trưa)</option>
+                <option value="12:00">12:00 (Trưa)</option>
+                <option value="12:30">12:30 (Trưa)</option>
+                <option value="13:00">13:00 (Trưa)</option>
+                <option value="17:30">17:30 (Tối)</option>
+                <option value="18:00">18:00 (Tối)</option>
+                <option value="18:30" selected>18:30 (Tối)</option>
+                <option value="19:00">19:00 (Tối)</option>
+                <option value="19:30">19:30 (Tối)</option>
+                <option value="20:00">20:00 (Tối)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-[#263322] mb-1.5"><span data-i18n="resGuests">Số lượng khách</span> <span class="text-red-500">*</span></label>
+              <input 
+                type="number" 
+                id="res-guests" 
+                min="1" 
+                max="30" 
+                value="2" 
+                required 
+                class="w-full px-4 py-2.5 text-sm rounded-xl bg-[#FAF9F5] border border-gray-200 focus:outline-none focus:border-[#7A9163]"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-[#263322] mb-1.5" data-i18n="resSpecialNote">Yêu cầu đặc biệt (Vị trí bàn, tiệc sinh nhật, dị ứng thức ăn...)</label>
+            <textarea 
+              id="res-note" 
+              rows="3" 
+              data-i18n-placeholder="resNotePlaceholder"
+              placeholder="Ví dụ: Bàn yên tĩnh gần cửa sổ, tiệc sinh nhật kỷ niệm..." 
+              class="w-full px-4 py-2.5 text-sm rounded-xl bg-[#FAF9F5] border border-gray-200 focus:outline-none focus:border-[#7A9163]"
+            ></textarea>
+          </div>
+
+          <div class="text-center pt-2">
+            <button 
+              type="submit" 
+              id="btn-submit-res" 
+              class="px-8 py-3.5 rounded-full bg-[#7A9163] hover:bg-[#687e53] text-white font-bold text-sm shadow-md transition-all active:scale-95 inline-flex items-center gap-2 cursor-pointer"
+            >
+              <span data-i18n="sendReservationBtn">Gửi Yêu Cầu Đặt Bàn</span>
+              <i class="fa-solid fa-calendar-check text-xs"></i>
+            </button>
+          </div>
+        </form>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Track Order & Reservations Section -->
+  <section id="track-order" class="py-16 sm:py-20 bg-[#FAF9F5] border-t border-[#A3B88C]/20">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl">
+      
+      <div class="text-center max-w-xl mx-auto mb-8 space-y-2">
+        <span class="text-xs font-bold uppercase tracking-widest text-[#7A9163]" data-i18n="trackSubtitle">
+          Minh Bạch Trực Tuyến
+        </span>
+        <h2 class="font-serif text-3xl font-bold text-[#263322]" data-i18n="trackTitle">
+          Tra Cứu Tiến Độ Đơn Hàng & Đặt Bàn
+        </h2>
+        <p class="text-xs sm:text-sm text-[#5A6B54]" data-i18n="trackDesc">
+          Nhập số điện thoại bạn đã dùng khi đặt món hoặc đặt bàn để xem trạng thái xử lý cập nhật theo thời gian thực từ nhà hàng.
+        </p>
+      </div>
+
+      <!-- Khung Tra Cứu Số Điện Thoại -->
+      <div class="bg-white p-3 sm:p-4 rounded-3xl border border-[#A3B88C]/30 shadow-md flex flex-col sm:flex-row gap-2 items-center">
+        <div class="relative w-full">
+          <i class="fa-solid fa-phone absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+          <input 
+            type="tel" 
+            id="track-phone-input" 
+            data-i18n-placeholder="trackPhonePlaceholder"
+            placeholder="Nhập số điện thoại của bạn (ví dụ: 0912345678)" 
+            class="w-full pl-10 pr-4 py-3 rounded-2xl bg-[#FAF9F5] border border-gray-200 text-sm focus:outline-none focus:border-[#7A9163]"
+          />
+        </div>
+        <button 
+          type="button" 
+          id="track-search-btn" 
+          class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-[#E88D67] hover:bg-[#d97c55] text-white font-bold text-sm whitespace-nowrap shadow-md transition cursor-pointer"
+        >
+          <i class="fa-solid fa-magnifying-glass mr-1.5"></i>
+          <span data-i18n="searchNowBtn">Tra Cứu Ngay</span>
+        </button>
+      </div>
+
+      <!-- Khu vực hiển thị kết quả tra cứu -->
+      <div id="track-results-container" class="hidden mt-8 space-y-6">
+        
+        <!-- Tabs chuyển đổi giữa Đơn đặt món và Lịch đặt bàn -->
+        <div class="flex border-b border-[#A3B88C]/30 gap-2">
+          <button 
+            type="button" 
+            id="track-tab-orders" 
+            class="px-5 py-2.5 rounded-t-2xl font-bold text-xs sm:text-sm bg-[#7A9163] text-white transition"
+          >
+            <i class="fa-solid fa-receipt mr-1.5"></i>
+            <span data-i18n="tabOrders">Đơn Đặt Món</span>
+          </button>
+          <button 
+            type="button" 
+            id="track-tab-reservations" 
+            class="px-5 py-2.5 rounded-t-2xl font-bold text-xs sm:text-sm bg-white text-[#5A6B54] transition hover:bg-gray-100"
+          >
+            <i class="fa-solid fa-calendar-check mr-1.5"></i>
+            <span data-i18n="tabReservations">Lịch Đặt Bàn</span>
+          </button>
+        </div>
+
+        <!-- Danh sách Đơn đặt món -->
+        <div id="track-orders-list" class="space-y-4"></div>
+
+        <!-- Danh sách Lịch đặt bàn -->
+        <div id="track-reservations-list" class="hidden space-y-4"></div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- =============================================================== -->
+  <!-- SLIDE-OVER DRAWER GIỎ HÀNG (Cart Drawer)                        -->
+  <!-- =============================================================== -->
+  <div id="cart-overlay" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs transition-opacity duration-300 opacity-0"></div>
+
+  <div 
+    id="cart-drawer" 
+    class="fixed top-0 right-0 z-50 w-full sm:w-[500px] h-full bg-white shadow-2xl flex flex-col transform translate-x-full transition-transform duration-300 ease-out"
+  >
+    <!-- Header Giỏ Hàng -->
+    <div class="p-5 border-b border-gray-100 flex items-center justify-between bg-[#FAF9F5]">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-[#7A9163] text-white flex items-center justify-center text-sm">
+          <i class="fa-solid fa-basket-shopping"></i>
+        </div>
+        <div>
+          <h3 class="font-bold text-base text-[#263322]" data-i18n="cartTitle">Giỏ Hàng Của Bạn</h3>
+          <p class="text-xs text-gray-500">Món chay tươi ngon đang chờ đặt</p>
+        </div>
+      </div>
+      <button 
+        type="button" 
+        id="cart-close-btn" 
+        class="w-9 h-9 rounded-full flex items-center justify-center text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition cursor-pointer"
+      >
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+    </div>
+
+    <!-- View Giỏ Trống -->
+    <div id="cart-empty-view" class="flex-1 flex flex-col items-center justify-center p-8 text-center">
+      <div class="w-20 h-20 rounded-full bg-[#EFF5E6] text-[#7A9163] flex items-center justify-center text-3xl mb-4">
+        <i class="fa-solid fa-leaf"></i>
+      </div>
+      <h4 class="font-bold text-lg text-[#263322]" data-i18n="cartEmpty">Giỏ hàng của bạn đang trống</h4>
+      <p class="text-xs text-gray-500 mt-1 max-w-xs leading-relaxed" data-i18n="cartEmptyDesc">
+        Hãy dạo quanh thực đơn và chọn cho mình những món chay thanh lành yêu thích nhé!
+      </p>
+    </div>
+
+    <!-- View Có Món Trong Giỏ -->
+    <div id="cart-filled-view" class="hidden flex-1 flex flex-col overflow-hidden">
+      
+      <!-- Danh sách món cuộn được -->
+      <div id="cart-items-list" class="flex-1 overflow-y-auto p-4 space-y-2"></div>
+
+      <!-- Form Thông Tin Nhận Hàng & Thanh Toán -->
+      <form id="cart-order-form" class="p-4 border-t border-gray-100 bg-[#FAF9F5] space-y-3 max-h-[55vh] overflow-y-auto text-xs">
+        
+        <!-- Chọn hình thức đặt món -->
+        <div>
+          <label class="block font-bold text-[#263322] mb-1">Hình thức phục vụ:</label>
+          <div class="grid grid-cols-3 gap-2">
+            <label class="flex items-center justify-center p-2 rounded-xl border border-[#A3B88C]/40 bg-white font-semibold text-[#263322] cursor-pointer hover:border-[#7A9163]">
+              <input type="radio" name="orderType" value="dine-in" checked class="mr-1.5 text-[#7A9163]" />
+              <span data-i18n="typeDineIn">Tại bàn</span>
+            </label>
+            <label class="flex items-center justify-center p-2 rounded-xl border border-[#A3B88C]/40 bg-white font-semibold text-[#263322] cursor-pointer hover:border-[#7A9163]">
+              <input type="radio" name="orderType" value="delivery" class="mr-1.5 text-[#7A9163]" />
+              <span data-i18n="typeDelivery">Giao tận nơi</span>
+            </label>
+            <label class="flex items-center justify-center p-2 rounded-xl border border-[#A3B88C]/40 bg-white font-semibold text-[#263322] cursor-pointer hover:border-[#7A9163]">
+              <input type="radio" name="orderType" value="pickup" class="mr-1.5 text-[#7A9163]" />
+              <span data-i18n="typePickup">Mang về</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Nhập số bàn (nếu ăn tại chỗ) -->
+        <div id="group-table-number">
+          <label class="block font-bold text-[#263322] mb-1">Số bàn của bạn <span class="text-red-500">*</span></label>
+          <input 
+            type="text" 
+            id="order-table-number" 
+            placeholder="Ví dụ: Bàn 04, Bàn VIP 2..." 
+            class="w-full px-3 py-2 rounded-xl bg-white border border-gray-200 focus:outline-none focus:border-[#7A9163]"
+          />
+        </div>
+
+        <!-- Nhập địa chỉ (nếu giao hàng) -->
+        <div id="group-delivery-address" class="hidden">
+          <label class="block font-bold text-[#263322] mb-1">Địa chỉ giao hàng <span class="text-red-500">*</span></label>
+          <input 
+            type="text" 
+            id="order-address" 
+            placeholder="Số nhà, tên đường, phường/xã..." 
+            class="w-full px-3 py-2 rounded-xl bg-white border border-gray-200 focus:outline-none focus:border-[#7A9163]"
+          />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold text-[#263322] mb-1">Họ tên <span class="text-red-500">*</span></label>
+            <input 
+              type="text" 
+              id="order-customer-name" 
+              required 
+              placeholder="Tên của bạn" 
+              class="w-full px-3 py-2 rounded-xl bg-white border border-gray-200 focus:outline-none focus:border-[#7A9163]"
+            />
+          </div>
+          <div>
+            <label class="block font-bold text-[#263322] mb-1">Số điện thoại <span class="text-red-500">*</span></label>
+            <input 
+              type="tel" 
+              id="order-customer-phone" 
+              required 
+              placeholder="09xxx..." 
+              class="w-full px-3 py-2 rounded-xl bg-white border border-gray-200 focus:outline-none focus:border-[#7A9163]"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-[#263322] mb-1">Ghi chú khẩu vị (Ít cay, không ngọt, dị ứng...)</label>
+          <input 
+            type="text" 
+            id="order-note" 
+            placeholder="Ví dụ: Không ớt, nhiều rau sống..." 
+            class="w-full px-3 py-2 rounded-xl bg-white border border-gray-200 focus:outline-none focus:border-[#7A9163]"
+          />
+        </div>
+
+        <!-- ƯU ĐÃI & VOUCHER KHUYẾN MÃI -->
+        <div class="bg-gradient-to-br from-[#EFF5E6] via-white to-[#EFF5E6]/50 p-3.5 rounded-2xl border-2 border-dashed border-[#7A9163]/50 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-[#263322] flex items-center gap-1.5 text-xs">
+              <i class="fa-solid fa-ticket-simple text-[#E88D67] text-sm"></i>
+              <span data-i18n="voucherSelectTitle">Voucher & Ưu Đãi 4 Bậc</span>
+            </span>
+            <button 
+              type="button" 
+              id="btn-open-voucher-selector" 
+              onclick="window.openVoucherSelector()"
+              class="px-3 py-1 rounded-full bg-[#7A9163] hover:bg-[#687e53] text-white font-bold text-[11px] shadow-xs transition flex items-center gap-1 cursor-pointer"
+            >
+              <i class="fa-solid fa-plus-circle text-[10px]"></i>
+              <span>Chọn Ưu Đãi</span>
+            </button>
+          </div>
+          <div id="cart-applied-voucher-tag" class="hidden flex items-center justify-between bg-orange-50 text-[#E88D67] px-3 py-1.5 rounded-xl border border-orange-200 text-xs font-semibold"></div>
+          <div class="flex items-center justify-between text-[10px] text-gray-500 pt-1 border-t border-[#A3B88C]/20">
+            <span>Giảm 10% Member, 5% Silver, 8% Gold, 12% VIP...</span>
+            <button type="button" onclick="window.openLoyaltyPolicyModal()" class="text-[#7A9163] font-bold hover:underline cursor-pointer">
+              Xem chính sách
+            </button>
+          </div>
+        </div>
+
+        <!-- HÌNH THỨC THANH TOÁN (COD, BIDV VietQR, MoMo, ZaloPay) -->
+        <div>
+          <label class="block font-bold text-[#263322] mb-1" data-i18n="paymentMethodTitle">Hình thức thanh toán:</label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="flex items-center p-2 rounded-xl border border-gray-200 bg-white cursor-pointer hover:border-[#7A9163]">
+              <input type="radio" name="paymentMethod" value="cod" checked class="mr-1.5 text-[#7A9163]" />
+              <span class="font-semibold text-[11px]" data-i18n="payCash">Tiền mặt khi nhận</span>
+            </label>
+            <label class="flex items-center p-2 rounded-xl border border-gray-200 bg-white cursor-pointer hover:border-[#7A9163]">
+              <input type="radio" name="paymentMethod" value="vietqr" class="mr-1.5 text-[#7A9163]" />
+              <span class="font-semibold text-[11px] text-[#7A9163]">Quét VietQR BIDV</span>
+            </label>
+            <label class="flex items-center p-2 rounded-xl border border-gray-200 bg-white cursor-pointer hover:border-[#7A9163]">
+              <input type="radio" name="paymentMethod" value="momo" class="mr-1.5 text-[#7A9163]" />
+              <span class="font-semibold text-[11px] text-pink-600">Ví MoMo</span>
+            </label>
+            <label class="flex items-center p-2 rounded-xl border border-gray-200 bg-white cursor-pointer hover:border-[#7A9163]">
+              <input type="radio" name="paymentMethod" value="zalopay" class="mr-1.5 text-[#7A9163]" />
+              <span class="font-semibold text-[11px] text-blue-600">Ví ZaloPay</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Hộp hiển thị mã QR VietQR BIDV Thật -->
+        <div id="vietqr-payment-box" class="hidden bg-white p-3 rounded-2xl border border-emerald-200 space-y-2 text-center">
+          <p class="font-bold text-[#7A9163] text-xs">Mã VietQR Ngân Hàng BIDV Chính Chủ</p>
+          <div class="max-w-[200px] mx-auto rounded-2xl overflow-hidden border border-emerald-300 shadow-sm bg-white">
+            <img src="./assets/vietqr-bidv.jpg" alt="VietQR BIDV LUU TAN LOI" class="w-full h-auto object-contain block" />
+          </div>
+          <div class="text-[11px] text-gray-700 leading-tight space-y-0.5">
+            <p>Chủ TK: <strong class="text-emerald-800">LUU TAN LOI</strong></p>
+            <p>Số TK: <strong class="text-emerald-700 font-mono text-xs">6505091627</strong></p>
+            <p>Ngân hàng: <strong>BIDV</strong> (Đầu tư và Phát triển VN)</p>
+          </div>
+        </div>
+
+        <!-- Hộp hiển thị MoMo -->
+        <div id="momo-payment-box" class="hidden bg-pink-50/60 p-3 rounded-2xl border border-pink-200 space-y-2 text-center">
+          <p class="font-bold text-pink-700 text-xs">Thanh toán qua Ví MoMo</p>
+          <div class="w-32 h-32 mx-auto bg-white rounded-xl flex items-center justify-center border border-pink-200">
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=2|99|0908123456|LUU%20TAN%20LOI||0|0|0|Thanh-toan-an-nhien|transfer_p2p" alt="MoMo QR" class="w-28 h-28 object-contain" />
+          </div>
+          <p class="text-[10px] text-gray-600">Quét mã bằng ứng dụng MoMo để thanh toán nhanh</p>
+        </div>
+
+        <!-- Hộp hiển thị ZaloPay -->
+        <div id="zalopay-payment-box" class="hidden bg-blue-50/60 p-3 rounded-2xl border border-blue-200 space-y-2 text-center">
+          <p class="font-bold text-blue-700 text-xs">Thanh toán qua Ví ZaloPay</p>
+          <div class="w-32 h-32 mx-auto bg-white rounded-xl flex items-center justify-center border border-blue-200">
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://zalopay.vn/pay?acc=0908123456" alt="ZaloPay QR" class="w-28 h-28 object-contain" />
+          </div>
+          <p class="text-[10px] text-gray-600">Quét mã bằng ứng dụng Zalo / ZaloPay</p>
+        </div>
+
+        <!-- TÍNH TOÁN TIỀN VÀ XÁC NHẬN ĐẶT MÓN -->
+        <div class="pt-2 border-t border-gray-200 space-y-1.5">
+          <div class="flex items-center justify-between text-gray-500">
+            <span>Tạm tính món:</span>
+            <span id="cart-subtotal-price" class="font-semibold text-gray-800">0 ₫</span>
+          </div>
+          <div id="cart-discount-row" class="hidden flex items-center justify-between text-emerald-600">
+            <span>Giảm giá ưu đãi:</span>
+            <span id="cart-discount-amount" class="font-semibold">- 0 ₫</span>
+          </div>
+          <div class="flex items-center justify-between pt-1 border-t border-gray-100">
+            <div>
+              <span class="text-xs text-gray-500 block">Tổng thanh toán:</span>
+              <span id="cart-total-price" class="text-xl font-extrabold text-[#E88D67]">0 ₫</span>
+            </div>
+            <button 
+              type="submit" 
+              id="btn-submit-order"
+              class="px-6 py-3 rounded-full bg-[#E88D67] hover:bg-[#d97c55] text-white font-bold text-xs sm:text-sm shadow-md transition-all active:scale-95 inline-flex items-center gap-2 cursor-pointer"
+            >
+              <span data-i18n="orderNowBtn">Xác Nhận Đặt Món</span>
+              <i class="fa-solid fa-arrow-right text-xs"></i>
+            </button>
+          </div>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+
+  <!-- Modal Đặt Hàng Thành Công (Kèm QR Chuyển khoản nếu chọn VietQR) -->
+  <div id="order-success-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl text-center border border-[#A3B88C]/30 space-y-4">
+      <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto">
+        <i class="fa-solid fa-check"></i>
+      </div>
+      <h3 class="font-serif text-2xl font-bold text-[#263322]" data-i18n="orderSuccessTitle">Đặt Món Thành Công!</h3>
+      <p class="text-xs sm:text-sm text-gray-600 leading-relaxed" data-i18n="orderSuccessDesc">
+        Bếp <strong>An Nhiên</strong> đã nhận được đơn của bạn và đang chuẩn bị chế biến với tất cả sự nâng niu.
+      </p>
+
+      <div class="bg-[#FAF9F5] p-4 rounded-2xl border border-gray-100 text-left text-xs space-y-1.5">
+        <p>Mã đơn hàng: <strong id="success-order-code" class="text-[#7A9163] font-mono text-sm">VEG-XXXXXX</strong></p>
+        <p>Số điện thoại: <strong id="success-order-phone">09xxxxxxxx</strong></p>
+        <p>Hình thức: <strong id="success-order-type">Ăn tại bàn</strong></p>
+        <p>Thanh toán: <strong id="success-order-payment">Tiền mặt khi nhận</strong></p>
+      </div>
+
+      <!-- Phần mã QR chuyển khoản VietQR nếu chọn VietQR -->
+      <div id="success-modal-qr-section" class="hidden bg-emerald-50/70 p-4 rounded-2xl border border-emerald-200 text-center space-y-2">
+        <p class="font-bold text-xs text-emerald-800">Mã Chuyển Khoản BIDV Chính Chủ:</p>
+        <div class="max-w-[220px] mx-auto rounded-2xl overflow-hidden border-2 border-emerald-400 shadow-md bg-white">
+          <img src="./assets/vietqr-bidv.jpg" alt="VietQR BIDV LUU TAN LOI" class="w-full h-auto object-contain block" />
+        </div>
+        <div id="success-qr-transfer-info" class="text-[11px] text-gray-700 leading-tight space-y-0.5">
+          <p>Chủ TK: <strong class="text-emerald-800">LUU TAN LOI</strong> | STK: <strong class="font-mono text-xs text-emerald-700">6505091627</strong></p>
+          <p>Ngân hàng: <strong>BIDV</strong> (TMCP Đầu tư và Phát triển Việt Nam)</p>
+        </div>
+      </div>
+
+      <p class="text-[11px] text-gray-400">
+        Bạn có thể dùng số điện thoại trên để tra cứu tiến độ đơn ở mục <strong>Tra Cứu Đơn</strong>.
+      </p>
+
+      <button 
+        type="button" 
+        id="close-success-modal" 
+        class="w-full py-3 rounded-full bg-[#7A9163] hover:bg-[#687e53] text-white font-bold text-sm transition shadow-md cursor-pointer"
+      >
+        Đã Hiểu, Cảm Ơn Quán!
+      </button>
+    </div>
+  </div>
+
+  <!-- =============================================================== -->
+  <!-- MODAL XÁC THỰC KHÁCH HÀNG (Đăng Nhập, Đăng Ký, Quên Mật Khẩu)   -->
+  <!-- =============================================================== -->
+  <div id="customer-auth-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-[#A3B88C]/30 relative overflow-hidden">
+      
+      <!-- Nút Đóng Modal -->
+      <button 
+        type="button" 
+        id="btn-close-auth-modal"
+        class="absolute top-5 right-5 w-8 h-8 rounded-full flex items-center justify-center text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition cursor-pointer"
+      >
+        <i class="fa-solid fa-xmark text-sm"></i>
+      </button>
+
+      <!-- Tabs Chuyển Đổi Đăng Nhập / Đăng Ký -->
+      <div class="flex border-b border-gray-100 mb-6 pb-1">
+        <button 
+          type="button" 
+          id="auth-tab-login"
+          class="flex-1 py-2 text-sm font-bold border-b-2 border-[#7A9163] text-[#7A9163] transition"
+        >
+          Đăng Nhập
+        </button>
+        <button 
+          type="button" 
+          id="auth-tab-register"
+          class="flex-1 py-2 text-sm font-bold border-b-2 border-transparent text-gray-400 hover:text-gray-600 transition"
+        >
+          Đăng Ký
+        </button>
+      </div>
+
+      <!-- VIEW 1: ĐĂNG NHẬP -->
+      <div id="auth-view-login" class="space-y-4">
+        <div class="text-left mb-2">
+          <h3 class="font-serif text-xl font-bold text-[#263322]">Chào mừng bạn trở lại!</h3>
+          <p class="text-xs text-gray-500">Đăng nhập để đặt món, tích lũy điểm thưởng và hưởng ưu đãi.</p>
+        </div>
+
+        <form id="form-customer-login" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-bold text-[#263322] mb-1">Email của bạn</label>
+            <input 
+              type="email" 
+              id="cust-login-email" 
+              required 
+              placeholder="name@example.com" 
+              class="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl bg-[#FAF9F5] border border-gray-200 focus:outline-none focus:border-[#7A9163]"
+            />
+          </div>
+
+          <div>
+            <div class="flex justify-between items-center mb-1">
+              <label class="text-xs font-bold text-[#263322]">Mật khẩu</label>
+              <button type="button" class="goto-forgot-btn text-[11px] text-[#E88D67] hover:underline font-semibold cursor-pointer">
+                Quên mật khẩu?
+              </button>
+            </div>
+            <div class="relative">
+              <input 
+                type="password" 
+                id="cust-login-password" 
+                required 
+                placeholder="••••••••" 
+                class="w-full pl-3.5 pr-10 py-2.5 text-xs sm:text-sm rounded-xl bg-[#FAF9F5] border border-gray-200 focus:outline-none focus:border-[#7A9163]"
+              />
+              <button 
+                type="button" 
+                class="btn-toggle-password absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#7A9163] p-1.5 focus:outline-none transition-colors cursor-pointer" 
+                data-target="cust-login-password"
+                title="Hiện / ẩn mật khẩu"
+              >
+                <i class="fa-solid fa-eye text-xs sm:text-sm"></i>
+              </button>
+            </div>
+          </div>
+
+          <button 
+            type="submit" 
+            id="btn-submit-cust-login"
+            class="w-full py-3 rounded-xl bg-[#7A9163] hover:bg-[#687e53] text-white font-bold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <span>Đăng Nhập</span>
+            <i class="fa-solid fa-arrow-right text-xs"></i>
+          </button>
+        </form>
+
+        <!-- Đăng nhập Google & Khách vãng lai -->
+        <div class="relative my-3">
+          <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-gray-200"></div></div>
+          <div class="relative flex justify-center text-xs"><span class="bg-white px-2 text-gray-400 font-medium">hoặc tiếp tục với</span></div>
+        </div>
+
+        <div class="space-y-2">
+          <button 
+            type="button" 
+            id="btn-google-login"
+            class="w-full py-2.5 px-4 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-xs sm:text-sm font-semibold text-gray-700 flex items-center justify-center gap-2.5 shadow-2xs hover:shadow-xs transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24">
+              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+            </svg>
+            <span>Đăng nhập bằng tài khoản Google</span>
+          </button>
+
+          <button 
+            type="button" 
+            id="btn-guest-login"
+            class="w-full py-2.5 px-4 rounded-xl bg-[#EFF5E6] hover:bg-[#e2edd3] text-[#5A6B54] text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition border border-[#A3B88C]/30 cursor-pointer"
+          >
+            <i class="fa-solid fa-user-secret text-[#7A9163]"></i>
+            <span>Trải nghiệm với vai trò Khách vãng lai</span>
+          </button>
+        </div>
+
+        <p class="text-xs text-center text-gray-500 pt-2">
+          Chưa có tài khoản? 
+          <button type="button" class="goto-register-btn text-[#7A9163] font-bold hover:underline cursor-pointer">
+            Đăng ký ngay
+          </button>
+        </p>
+      </div>
+
+      <!-- VIEW 2: ĐĂNG KÝ -->
+      <div id="auth-view-register" class="hidden space-y-4">
+        <div class="text-left mb-2">
+          <h3 class="font-serif text-xl font-bold text-[#263322]">Tạo Tài Khoản Mới</h3>
+          <p class="text-xs text-gray-500">Trở thành thành viên của cộng đồng ẩm thực thuần chay An Nhiên.</p>
+        </div>
+
+        <form id="form-customer-register" class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-[#263322] mb-1">Họ và tên <span class="text-red-500">*</span></label>
+            <input 
+              type="text" 
+              id="cust-reg-name" 
+              required 
+              placeholder="Nguyễn Văn An" 
+              class="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl bg-[#FAF9F5] border border-gray-200 focus:outline-none focus:border-[#7A9163]"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-[#263322] mb-1">Email <span class="text-red-500">*</span></label>
+            <input 
+              type="email" 
+              id="cust-reg-email" 
+              required 
+              placeholder="name@example.com" 
+              class="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl bg-[#FAF9F5] border border-gray-200 focus:outline-none focus:border-[#7A9163]"
+            />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-bold text-[#263322] mb-1">Mật khẩu <span class="text-red-500">*</span></label>
+              <div class="relative">
+                <input 
+                  type="password" 
+                  id="cust-reg-password" 
+                  required 
+                  placeholder="Tối thiểu 6 ký tự" 
+                  class="w-full pl-3.5 pr-9 py-2.5 text-xs sm:text-sm rounded-xl bg-[#FAF9F5] border border-gray-200 focus:outline-none focus:border-[#7A9163]"
+                />
+                <button 
+                  type="button" 
+                  class="btn-toggle-password absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#7A9163] p-1 focus:outline-none transition-colors cursor-pointer" 
+                  data-target="cust-reg-password"
+                  title="Hiện / ẩn mật khẩu"
+                >
+                  <i class="fa-solid fa-eye text-xs"></i>
+                </button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-[#263322] mb-1">Nhập lại <span class="text-red-500">*</span></label>
+              <div class="relative">
+                <input 
+                  type="password" 
+                  id="cust-reg-confirm-password" 
+                  required 
+                  placeholder="Khớp mật khẩu" 
+                  class="w-full pl-3.5 pr-9 py-2.5 text-xs sm:text-sm rounded-xl bg-[#FAF9F5] border border-gray-200 focus:outline-none focus:border-[#7A9163]"
+                />
+                <button 
+                  type="button" 
+                  class="btn-toggle-password absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#7A9163] p-1 focus:outline-none transition-colors cursor-pointer" 
+                  data-target="cust-reg-confirm-password"
+                  title="Hiện / ẩn mật khẩu"
+                >
+                  <i class="fa-solid fa-eye text-xs"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <button 
+            type="submit" 
+            id="btn-submit-cust-register"
+            class="w-full py-3 rounded-xl bg-[#7A9163] hover:bg-[#687e53] text-white font-bold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <span>Đăng Ký Tài Khoản</span>
+            <i class="fa-solid fa-user-plus text-xs"></i>
+          </button>
+        </form>
+
+        <!-- Đăng nhập Google & Khách vãng lai cũng có trong tab Đăng Ký -->
+        <div class="relative my-3">
+          <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-gray-200"></div></div>
+          <div class="relative flex justify-center text-xs"><span class="bg-white px-2 text-gray-400 font-medium">hoặc đăng ký nhanh với</span></div>
+        </div>
+
+        <div class="space-y-2">
+          <button 
+            type="button" 
+            id="btn-google-reg"
+            class="w-full py-2.5 px-4 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-xs sm:text-sm font-semibold text-gray-700 flex items-center justify-center gap-2.5 shadow-2xs hover:shadow-xs transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24">
+              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+            </svg>
+            <span>Đăng ký nhanh bằng Google</span>
+          </button>
+
+          <button 
+            type="button" 
+            id="btn-guest-reg"
+            class="w-full py-2.5 px-4 rounded-xl bg-[#EFF5E6] hover:bg-[#e2edd3] text-[#5A6B54] text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition border border-[#A3B88C]/30 cursor-pointer"
+          >
+            <i class="fa-solid fa-user-secret text-[#7A9163]"></i>
+            <span>Dạo xem với vai trò Khách vãng lai</span>
+          </button>
+        </div>
+
+        <p class="text-xs text-center text-gray-500 pt-2">
+          Đã có tài khoản? 
+          <button type="button" class="goto-login-btn text-[#7A9163] font-bold hover:underline cursor-pointer">
+            Đăng nhập
+          </button>
+        </p>
+      </div>
+
+      <!-- VIEW 3: QUÊN MẬT KHẨU (GỬI EMAIL THẬT TỪ FIREBASE AUTH) -->
+      <div id="auth-view-forgot" class="hidden space-y-4">
+        <div class="text-left mb-2">
+          <h3 class="font-serif text-xl font-bold text-[#263322]">Khôi Phục Mật Khẩu</h3>
+          <p class="text-xs text-gray-500">Firebase Authentication sẽ gửi mã xác nhận thực tế đến hộp thư của bạn.</p>
+        </div>
+
+        <!-- Bước 1: Nhập email gửi mã -->
+        <div id="forgot-step-1">
+          <form id="form-customer-forgot" class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-bold text-[#263322] mb-1">Email đăng ký tài khoản</label>
+              <input 
+                type="email" 
+                id="cust-forgot-email" 
+                required 
+                placeholder="name@example.com" 
+                class="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl bg-[#FAF9F5] border border-gray-200 focus:outline-none focus:border-[#7A9163]"
+              />
+            </div>
+
+            <button 
+              type="submit" 
+              id="btn-submit-cust-forgot"
+              class="w-full py-3 rounded-xl bg-[#E88D67] hover:bg-[#d97c55] text-white font-bold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <span>Gửi Mã Khôi Phục Về Email Thật</span>
+              <i class="fa-solid fa-paper-plane text-xs"></i>
+            </button>
+          </form>
+        </div>
+
+        <!-- Bước 2: Nhập mã xác nhận (oobCode) và đặt mật khẩu mới -->
+        <div id="forgot-step-2" class="hidden space-y-3 pt-3 border-t border-gray-100">
+          <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-200 text-xs text-emerald-800 leading-relaxed">
+            <i class="fa-solid fa-envelope-circle-check text-emerald-600 mr-1 text-sm"></i>
+            Email thật đã được gửi tới <strong id="forgot-sent-email-target">email của bạn</strong>. Bạn có thể bấm thẳng vào link trong email, hoặc sao chép mã <code>oobCode</code> trong link đó vào ô dưới:
+          </div>
+
+          <form id="form-customer-confirm-reset" class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-[#263322] mb-1">Mã xác nhận từ email (oobCode)</label>
+              <input 
+                type="text" 
+                id="auth-reset-code" 
+                required 
+                placeholder="Dán mã từ link email vào đây..." 
+                class="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl bg-[#FAF9F5] border border-gray-200 focus:outline-none focus:border-[#7A9163] font-mono"
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-[#263322] mb-1">Mật khẩu mới</label>
+              <input 
+                type="password" 
+                id="auth-new-password" 
+                required 
+                placeholder="Tối thiểu 6 ký tự" 
+                class="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl bg-[#FAF9F5] border border-gray-200 focus:outline-none focus:border-[#7A9163]"
+              />
+            </div>
+
+            <button 
+              type="submit" 
+              id="btn-submit-confirm-reset"
+              class="w-full py-3 rounded-xl bg-[#7A9163] hover:bg-[#687e53] text-white font-bold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <span>Xác Nhận Đổi Mật Khẩu Mới</span>
+              <i class="fa-solid fa-check text-xs"></i>
+            </button>
+          </form>
+        </div>
+
+        <div class="text-center pt-2">
+          <button type="button" class="goto-login-btn text-xs text-gray-500 hover:text-[#7A9163] font-semibold flex items-center justify-center gap-1 mx-auto cursor-pointer">
+            <i class="fa-solid fa-arrow-left text-[10px]"></i>
+            <span>Quay lại trang Đăng nhập</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- =============================================================== -->
+  <!-- MODAL HỒ SƠ CÁ NHÂN NGƯỜI DÙNG (Profile Modal)                  -->
+  <!-- =============================================================== -->
+  <div id="user-profile-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-2xl w-full shadow-2xl border border-[#A3B88C]/30 relative max-h-[90vh] overflow-y-auto">
+      
+      <!-- Nút Đóng Modal -->
+      <button 
+        type="button" 
+        id="btn-close-profile-modal"
+        class="absolute top-5 right-5 w-8 h-8 rounded-full flex items-center justify-center text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition cursor-pointer"
+      >
+        <i class="fa-solid fa-xmark text-sm"></i>
+      </button>
+
+      <!-- Header Hồ Sơ & Thẻ Hạng Thành Viên -->
+      <div class="flex flex-col sm:flex-row items-center gap-4 pb-6 border-b border-gray-100">
+        <div class="text-center sm:text-left flex-1">
+          <div class="flex items-center gap-2 justify-center sm:justify-start">
+            <h3 class="font-serif text-2xl font-bold text-[#263322]" data-i18n="profileTitle">Hồ Sơ Của Bạn</h3>
+            <span id="profile-tier-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EFF5E6] text-[#7A9163] border border-[#A3B88C]/40">
+              Thành viên
+            </span>
+          </div>
+          <p id="profile-display-email" class="text-xs text-gray-500 mt-0.5">user@example.com</p>
+          <div class="flex items-center gap-4 mt-2 text-xs">
+            <span class="text-gray-600">Điểm thưởng: <strong id="profile-points-badge" class="text-[#E88D67]">0 điểm</strong></span>
+            <span class="text-gray-400">•</span>
+            <span class="text-gray-600">Đã chi tiêu: <strong id="profile-total-spent" class="text-[#7A9163]">0 ₫</strong></span>
+          </div>
+          <!-- Tiến trình lên hạng -->
+          <div class="w-full bg-gray-100 h-2 rounded-full mt-2 overflow-hidden">
+            <div id="profile-tier-progress" class="bg-[#7A9163] h-full transition-all duration-500" style="width: 10%"></div>
+          </div>
+          <div class="mt-1.5 flex items-center justify-between">
+            <button 
+              type="button" 
+              onclick="window.openLoyaltyPolicyModal()" 
+              class="text-[11px] text-[#7A9163] hover:underline font-bold flex items-center gap-1 cursor-pointer"
+            >
+              <i class="fa-solid fa-crown text-amber-500"></i>
+              <span>Xem chi tiết 4 bậc hội viên & quyền lợi hoàn điểm</span>
+            </button>
+          </div>
+          <!-- Nút Gửi Đánh Giá Món Ăn -->
+          <div class="mt-3">
+            <button 
+              type="button" 
+              id="btn-open-review-modal" 
+              class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-bold transition cursor-pointer"
+            >
+              <i class="fa-solid fa-star text-amber-500"></i>
+              <span>Gửi Đánh Giá 5 Sao Cho Nhà Hàng</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHỌN STICKER ĐẠI DIỆN DỄ THƯƠNG -->
+      <div class="py-4 border-b border-gray-100">
+        <label class="block text-xs font-bold text-[#263322] mb-2" data-i18n="selectSticker">Chọn Icon Sticker Dễ Thương:</label>
+        <div id="sticker-selector-grid" class="flex flex-wrap gap-2">
+          <button type="button" class="sticker-opt text-2xl p-2 rounded-2xl bg-gray-50 hover:bg-[#EFF5E6] border border-gray-200 transition cursor-pointer" data-sticker="🥑">🥑</button>
+          <button type="button" class="sticker-opt text-2xl p-2 rounded-2xl bg-gray-50 hover:bg-[#EFF5E6] border border-gray-200 transition cursor-pointer" data-sticker="🌸">🌸</button>
+          <button type="button" class="sticker-opt text-2xl p-2 rounded-2xl bg-gray-50 hover:bg-[#EFF5E6] border border-gray-200 transition cursor-pointer" data-sticker="🌿">🌿</button>
+          <button type="button" class="sticker-opt text-2xl p-2 rounded-2xl bg-gray-50 hover:bg-[#EFF5E6] border border-gray-200 transition cursor-pointer" data-sticker="🥗">🥗</button>
+          <button type="button" class="sticker-opt text-2xl p-2 rounded-2xl bg-gray-50 hover:bg-[#EFF5E6] border border-gray-200 transition cursor-pointer" data-sticker="🍵">🍵</button>
+          <button type="button" class="sticker-opt text-2xl p-2 rounded-2xl bg-gray-50 hover:bg-[#EFF5E6] border border-gray-200 transition cursor-pointer" data-sticker="🌻">🌻</button>
+          <button type="button" class="sticker-opt text-2xl p-2 rounded-2xl bg-gray-50 hover:bg-[#EFF5E6] border border-gray-200 transition cursor-pointer" data-sticker="🍓">🍓</button>
+          <button type="button" class="sticker-opt text-2xl p-2 rounded-2xl bg-gray-50 hover:bg-[#EFF5E6] border border-gray-200 transition cursor-pointer" data-sticker="🥐">🥐</button>
+          <button type="button" class="sticker-opt text-2xl p-2 rounded-2xl bg-gray-50 hover:bg-[#EFF5E6] border border-gray-200 transition cursor-pointer" data-sticker="🦊">🦊</button>
+        </div>
+      </div>
+
+      <!-- CHỌN CHẾ ĐỘ GIAO DIỆN THEME (Trắng, Đen, Lễ hội VN, Tết, Khác) -->
+      <div class="py-4 border-b border-gray-100">
+        <label class="block text-xs font-bold text-[#263322] mb-2" data-i18n="selectTheme">Chế Độ Hiển Thị Giao Diện:</label>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs font-semibold">
+          <button type="button" data-theme="light" class="theme-select-btn p-2.5 rounded-xl border border-gray-200 bg-white hover:border-[#7A9163] text-center transition cursor-pointer">
+            ☀️ <span data-i18n="themeLight">Trắng</span>
+          </button>
+          <button type="button" data-theme="dark" class="theme-select-btn p-2.5 rounded-xl border border-gray-200 bg-gray-900 text-white hover:border-[#7A9163] text-center transition cursor-pointer">
+            🌙 <span data-i18n="themeDark">Đen</span>
+          </button>
+          <button type="button" data-theme="vietnam" class="theme-select-btn p-2.5 rounded-xl border border-red-200 bg-red-50 text-red-700 hover:border-red-500 text-center transition cursor-pointer">
+            🇻🇳 <span data-i18n="themeVietnam">Lễ Hội VN</span>
+          </button>
+          <button type="button" data-theme="tet" class="theme-select-btn p-2.5 rounded-xl border border-orange-200 bg-orange-50 text-[#E88D67] hover:border-[#E88D67] text-center transition cursor-pointer">
+            🏮 <span data-i18n="themeTet">Tết</span>
+          </button>
+          <button type="button" data-theme="other" class="theme-select-btn p-2.5 rounded-xl border border-purple-200 bg-purple-50 text-purple-700 hover:border-purple-400 text-center transition cursor-pointer">
+            ✨ <span data-i18n="themeOther">Tùy Chọn</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Form Chỉnh Sửa Thông Tin Cá Nhân -->
+      <form id="form-edit-profile" class="py-4 border-b border-gray-100 space-y-3 text-xs">
+        <h4 class="font-bold text-sm text-[#263322]" data-i18n="personalInfo">Thông Tin Cá Nhân</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-[#263322] mb-1">Họ và tên</label>
+            <input type="text" id="profile-input-name" required class="w-full px-3 py-2 rounded-xl bg-[#FAF9F5] border border-gray-200 focus:outline-none focus:border-[#7A9163]" />
+          </div>
+          <div>
+            <label class="block font-bold text-[#263322] mb-1">Số điện thoại</label>
+            <input type="tel" id="profile-input-phone" placeholder="09xxxx..." class="w-full px-3 py-2 rounded-xl bg-[#FAF9F5] border border-gray-200 focus:outline-none focus:border-[#7A9163]" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-[#263322] mb-1">Địa chỉ mặc định</label>
+          <input type="text" id="profile-input-address" placeholder="Địa chỉ giao hàng nhanh..." class="w-full px-3 py-2 rounded-xl bg-[#FAF9F5] border border-gray-200 focus:outline-none focus:border-[#7A9163]" />
+        </div>
+        <div>
+          <label class="block font-bold text-[#263322] mb-1">Tiểu sử / Khẩu vị thuần chay</label>
+          <textarea id="profile-input-bio" rows="2" placeholder="Ví dụ: Ăn chay trường 3 năm, yêu thích nấm và các loại hạt..." class="w-full px-3 py-2 rounded-xl bg-[#FAF9F5] border border-gray-200 focus:outline-none focus:border-[#7A9163]"></textarea>
+        </div>
+        <div class="text-right">
+          <button type="submit" class="px-5 py-2.5 rounded-full bg-[#7A9163] hover:bg-[#687e53] text-white font-bold transition shadow-xs cursor-pointer">
+            <i class="fa-solid fa-floppy-disk mr-1"></i> Lưu Thông Tin
+          </button>
+        </div>
+      </form>
+
+      <!-- DANH SÁCH MÓN ĂN YÊU THÍCH & MÓN ĐÃ LƯU -->
+      <div class="pt-4 space-y-4 text-xs">
+        <div class="flex border-b border-gray-100 gap-4 overflow-x-auto">
+          <button type="button" id="tab-btn-favorites" class="pb-2 font-bold text-[#7A9163] border-b-2 border-[#7A9163] cursor-pointer whitespace-nowrap">
+            <i class="fa-solid fa-heart mr-1 text-[#E88D67]"></i> Món Ăn Yêu Thích
+          </button>
+          <button type="button" id="tab-btn-saved" class="pb-2 font-bold text-gray-400 hover:text-gray-600 cursor-pointer whitespace-nowrap">
+            <i class="fa-solid fa-bookmark mr-1 text-[#7A9163]"></i> Món Đã Lưu
+          </button>
+          <button type="button" id="tab-btn-saved-posts" class="pb-2 font-bold text-gray-400 hover:text-gray-600 cursor-pointer whitespace-nowrap">
+            <i class="fa-solid fa-newspaper mr-1 text-emerald-600"></i> Bài Viết Đã Lưu
+          </button>
+        </div>
+
+        <!-- Khung danh sách Món Yêu thích -->
+        <div id="profile-favorites-list" class="space-y-2 max-h-48 overflow-y-auto">
+          <p class="text-center text-gray-400 py-4">Chưa có món nào được thêm vào yêu thích.</p>
+        </div>
+
+        <!-- Khung danh sách Món Đã lưu -->
+        <div id="profile-saved-list" class="hidden space-y-2 max-h-48 overflow-y-auto">
+          <p class="text-center text-gray-400 py-4">Chưa có món nào được lưu lại.</p>
+        </div>
+
+        <!-- Khung danh sách Bài Viết Đã lưu -->
+        <div id="profile-saved-posts-list" class="hidden space-y-2 max-h-48 overflow-y-auto">
+          <p class="text-center text-gray-400 py-4">Chưa có bài viết nào được lưu lại.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- =============================================================== -->
+  <!-- MODAL ĐÁNH GIÁ 5 SAO & PHẢN HỒI MÓN ĂN (Review Modal)           -->
+  <!-- =============================================================== -->
+  <div id="review-rating-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-[#A3B88C]/30 relative text-center">
+      
+      <!-- Nút Đóng Modal -->
+      <button 
+        type="button" 
+        id="btn-close-review-modal"
+        class="absolute top-5 right-5 w-8 h-8 rounded-full flex items-center justify-center text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition cursor-pointer"
+      >
+        <i class="fa-solid fa-xmark text-sm"></i>
+      </button>
+
+      <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl mx-auto mb-3">
+        <i class="fa-solid fa-star"></i>
+      </div>
+
+      <h3 class="font-serif text-xl font-bold text-[#263322]">Đánh Giá & Phản Hồi Món Ăn</h3>
+      <p class="text-xs text-gray-500 mt-1">Cảm nhận chân thực của bạn giúp bếp An Nhiên hoàn thiện từng món ăn ngày một thanh lành hơn.</p>
+
+      <form id="form-submit-review" class="mt-4 space-y-4 text-left">
+        <div>
+          <label class="block text-xs font-bold text-[#263322] mb-1.5">Số sao đánh giá (Từ 1.0 đến 5.0 sao):</label>
+          <div class="flex items-center gap-3">
+            <select id="review-star-select" class="px-3 py-2 rounded-xl bg-[#FAF9F5] border border-gray-200 text-sm font-bold text-amber-600 focus:outline-none">
+              <option value="5.0">⭐⭐⭐⭐⭐ (5.0 sao - Tuyệt hảo)</option>
+              <option value="4.5">⭐⭐⭐⭐✨ (4.5 sao - Rất ngon)</option>
+              <option value="4.0">⭐⭐⭐⭐ (4.0 sao - Hài lòng)</option>
+              <option value="3.5">⭐⭐⭐✨ (3.5 sao - Khá tốt)</option>
+              <option value="3.0">⭐⭐⭐ (3.0 sao - Bình thường)</option>
+              <option value="2.5">⭐⭐✨ (2.5 sao - Cần cải thiện)</option>
+              <option value="2.0">⭐⭐ (2.0 sao - Chưa hài lòng)</option>
+              <option value="1.5">⭐✨ (1.5 sao - Khá tệ)</option>
+              <option value="1.0">⭐ (1.0 sao - Thất vọng)</option>
+            </select>
+            <span id="review-star-preview" class="text-sm font-bold text-amber-600">5.0 / 5.0</span>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-[#263322] mb-1.5">Cảm nhận chi tiết & góp ý cho bếp:</label>
+          <textarea 
+            id="review-feedback-input" 
+            rows="3" 
+            required 
+            placeholder="Hương vị món ăn, độ ngọt nhạt, nguyên liệu tươi ngon ra sao..." 
+            class="w-full px-3.5 py-2.5 text-xs rounded-xl bg-[#FAF9F5] border border-gray-200 focus:outline-none focus:border-[#7A9163]"
+          ></textarea>
+        </div>
+
+        <button 
+          type="submit" 
+          class="w-full py-3 rounded-full bg-[#E88D67] hover:bg-[#d97c55] text-white font-bold text-xs sm:text-sm shadow-md transition cursor-pointer"
+        >
+          <i class="fa-solid fa-paper-plane mr-1.5"></i>
+          Gửi Đánh Giá Cho Nhà Hàng
+        </button>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- =============================================================== -->
+  <!-- MODAL CHỌN VOUCHER ƯU ĐÃI (Voucher Selector Modal)              -->
+  <!-- =============================================================== -->
+  <div id="voucher-selector-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border border-[#A3B88C]/30 relative max-h-[85vh] flex flex-col">
+      
+      <!-- Nút Đóng Modal -->
+      <button 
+        type="button" 
+        id="btn-close-voucher-modal"
+        class="absolute top-5 right-5 w-8 h-8 rounded-full flex items-center justify-center text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition cursor-pointer"
+      >
+        <i class="fa-solid fa-xmark text-sm"></i>
+      </button>
+
+      <div class="pb-3 border-b border-gray-100 flex items-center gap-2">
+        <div class="w-8 h-8 rounded-xl bg-orange-100 text-[#E88D67] flex items-center justify-center text-sm">
+          <i class="fa-solid fa-ticket"></i>
+        </div>
+        <div>
+          <h3 class="font-bold text-base text-[#263322]">Chọn Voucher Ưu Đãi</h3>
+          <p class="text-xs text-gray-500">Áp dụng trực tiếp vào tổng hóa đơn</p>
+        </div>
+      </div>
+
+      <div id="voucher-modal-list" class="flex-1 overflow-y-auto py-4 space-y-3">
+        <p class="text-center text-gray-400 py-6 text-xs">Đang tải mã giảm giá...</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- =============================================================== -->
+  <!-- MODAL CHÍNH SÁCH KHÁCH HÀNG THÂN THIẾT 4 BẬC & QUYỀN LỢI         -->
+  <!-- =============================================================== -->
+  <div id="loyalty-policy-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-2xl w-full shadow-2xl border border-[#A3B88C]/40 relative max-h-[90vh] overflow-y-auto space-y-5">
+      
+      <!-- Nút Đóng Modal -->
+      <button 
+        type="button" 
+        onclick="document.getElementById('loyalty-policy-modal').classList.add('hidden')"
+        class="absolute top-5 right-5 w-8 h-8 rounded-full flex items-center justify-center text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition cursor-pointer"
+      >
+        <i class="fa-solid fa-xmark text-sm"></i>
+      </button>
+
+      <!-- Tiêu đề Modal -->
+      <div class="flex items-center gap-3 pb-3 border-b border-gray-100">
+        <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg flex-shrink-0">
+          <i class="fa-solid fa-crown"></i>
+        </div>
+        <div>
+          <h3 class="font-serif text-xl sm:text-2xl font-bold text-[#263322]">Chính Sách Khách Hàng Thân Thiết</h3>
+          <p class="text-xs text-gray-500">Mô hình 4 bậc tích lũy, hoàn điểm & quyền lợi đặc quyền An Nhiên Vegan Kitchen</p>
+        </div>
+      </div>
+
+      <!-- Khung 4 Bậc Thành Viên -->
+      <div class="space-y-3">
+        <h4 class="font-bold text-sm text-[#263322] flex items-center gap-2">
+          <i class="fa-solid fa-layer-group text-[#7A9163]"></i>
+          <span>Khung Chính Sách Ưu Đãi 4 Bậc Hội Viên:</span>
+        </h4>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <!-- Bậc 1: Member -->
+          <div class="p-4 rounded-2xl bg-[#EFF5E6]/60 border border-[#A3B88C]/40 space-y-1.5 relative">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm text-[#7A9163] flex items-center gap-1.5">
+                <i class="fa-solid fa-seedling"></i> 1. Thành viên mới (Member)
+              </span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-white font-bold text-gray-600 border border-gray-200">Từ 0₫</span>
+            </div>
+            <p class="text-gray-600 leading-relaxed">
+              • <strong>Điều kiện:</strong> Khách vừa tạo tài khoản / đăng ký thành viên.<br/>
+              • <strong>Ưu đãi:</strong> Tặng 1 món tráng miệng / đồ uống thảo mộc nhỏ (chè dưỡng nhan, bánh nướng) hoặc voucher giảm 10% (<code class="text-[#E88D67]">MEMBER10</code>) cho đơn sau.<br/>
+              • <strong>Tích điểm:</strong> Bắt đầu tích lũy điểm tiêu dùng cho mỗi đơn hàng.
+            </p>
+          </div>
+
+          <!-- Bậc 2: Silver -->
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5 relative">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm text-slate-700 flex items-center gap-1.5">
+                <i class="fa-solid fa-medal"></i> 2. Hạng Bạc (Silver)
+              </span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-white font-bold text-slate-700 border border-slate-200">2M – 7M ₫</span>
+            </div>
+            <p class="text-gray-600 leading-relaxed">
+              • <strong>Điều kiện:</strong> Chi tiêu tích lũy từ 2.000.000₫ – 7.000.000₫.<br/>
+              • <strong>Ưu đãi:</strong> Hoàn <strong>3% – 5%</strong> giá trị hóa đơn quy ra điểm thưởng tiêu dùng (<code class="text-[#E88D67]">SILVER5</code>).<br/>
+              • <strong>Sinh nhật:</strong> Tặng voucher sinh nhật giảm 10% – 15% trong tháng sinh nhật.
+            </p>
+          </div>
+
+          <!-- Bậc 3: Gold -->
+          <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-1.5 relative">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm text-amber-800 flex items-center gap-1.5">
+                <i class="fa-solid fa-award"></i> 3. Hạng Vàng (Gold)
+              </span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-white font-bold text-amber-800 border border-amber-200">7M – 20M ₫</span>
+            </div>
+            <p class="text-gray-600 leading-relaxed">
+              • <strong>Điều kiện:</strong> Chi tiêu tích lũy từ 7.000.000₫ – 20.000.000₫.<br/>
+              • <strong>Ưu đãi:</strong> Hoàn <strong>7% – 8%</strong> giá trị hóa đơn thành điểm thưởng (<code class="text-[#E88D67]">GOLD8</code>).<br/>
+              • <strong>Quà sinh nhật:</strong> Tặng bánh kem thuần chay / set quà độc quyền.<br/>
+              • <strong>Đặc quyền:</strong> Miễn phí vận chuyển (<code class="text-[#E88D67]">FREESHIP</code>) & Ưu tiên giữ bàn đẹp dịp cao điểm / ngày rằm.
+            </p>
+          </div>
+
+          <!-- Bậc 4: Diamond -->
+          <div class="p-4 rounded-2xl bg-purple-50/70 border border-purple-200 space-y-1.5 relative">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm text-purple-800 flex items-center gap-1.5">
+                <i class="fa-solid fa-gem"></i> 4. Kim Cương (Diamond VIP)
+              </span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-white font-bold text-purple-800 border border-purple-200">&gt; 20M ₫</span>
+            </div>
+            <p class="text-gray-600 leading-relaxed">
+              • <strong>Điều kiện:</strong> Chi tiêu tích lũy trên 20.000.000₫.<br/>
+              • <strong>Ưu đãi:</strong> Hoàn <strong>10% – 12%</strong> giá trị hóa đơn thành điểm thưởng (<code class="text-[#E88D67]">DIAMOND12</code>).<br/>
+              • <strong>Chef Tasting:</strong> Mời thưởng thức thực đơn mới độc quyền cùng Bếp trưởng.<br/>
+              • <strong>Dịch vụ VIP:</strong> Ưu tiên phòng tiệc riêng tư & Trợ lý chăm sóc VIP 24/7.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Trục Phân Khúc Khách Hàng -->
+      <div class="p-4 rounded-2xl bg-[#FAF9F5] border border-gray-200 space-y-2 text-xs">
+        <h4 class="font-bold text-sm text-[#263322] flex items-center gap-2">
+          <i class="fa-solid fa-chart-pie text-[#E88D67]"></i>
+          <span>4 Tiêu Chí Phân Khúc & Cá Nhân Hóa Dịch Vụ:</span>
+        </h4>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-gray-600">
+          <div>• <strong>Chi tiêu / Thu nhập:</strong> Bình dân (ưu đãi giá), Trung cấp (combo trải nghiệm), VIP (chất lượng thượng hạng).</div>
+          <div>• <strong>Tần suất gắn bó:</strong> Khách tiềm năng (làm quen), Thân thiết (duy trì chăm sóc), Rời bỏ (tái kích hoạt).</div>
+          <div>• <strong>Nhóm đi cùng:</strong> Gia đình có trẻ nhỏ, Cặp đôi hẹn hò, Bạn bè/tiệc lớn, Dịp kỷ niệm đặc biệt.</div>
+          <div>• <strong>Hành vi & Tâm lý:</strong> Khách sành ăn, Thích trải nghiệm mới, Khách tiết kiệm, Chăm sóc sức khỏe thanh lành.</div>
+        </div>
+      </div>
+
+      <!-- 3 Nguyên Tắc Vận Hành Chống Thất Thoát -->
+      <div class="p-4 rounded-2xl bg-amber-50/50 border border-amber-200 space-y-1.5 text-xs text-amber-900">
+        <h4 class="font-bold text-xs uppercase tracking-wider text-amber-800 flex items-center gap-1.5">
+          <i class="fa-solid fa-shield-heart"></i>
+          <span>3 Nguyên Tắc Vận Hành Cốt Lõi Chống Thất Thoát:</span>
+        </h4>
+        <p>1. <strong>Đổi điểm lấy món có food cost thấp:</strong> Quy đổi điểm lấy chè dưỡng nhan, bánh ngọt, trà hoa thảo mộc giá trị cao nhưng tối ưu biên lợi nhuận quán.</p>
+        <p>2. <strong>Hạn dùng điểm & hạ hạng (Rolling Tier 6–12 tháng):</strong> Điểm thưởng có thời hạn tính từ giao dịch gần nhất để kích cầu quay lại thường xuyên.</p>
+        <p>3. <strong>Tự động hóa qua hệ thống CRM & AI:</strong> Tự động gửi tin nhắn chúc mừng sinh nhật, cảnh báo điểm sắp hết hạn và kích hoạt ưu đãi cá nhân.</p>
+      </div>
+
+      <!-- Nút Đóng & Bắt đầu đặt món -->
+      <div class="flex items-center justify-end gap-3 pt-2">
+        <button 
+          type="button" 
+          onclick="document.getElementById('loyalty-policy-modal').classList.add('hidden')"
+          class="px-5 py-2.5 rounded-full bg-[#7A9163] hover:bg-[#687e53] text-white font-bold text-xs transition shadow-sm cursor-pointer"
+        >
+          Đã Hiểu & Tiếp Tục
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- =============================================================== -->
+  <!-- MODAL TẠO BÀI VIẾT DIỄN ĐÀN (Create Post Modal)                -->
+  <!-- =============================================================== -->
+  <div id="create-post-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl border border-[#A3B88C]/30 relative max-h-[90vh] overflow-y-auto">
+      
+      <!-- Nút Đóng Modal -->
+      <button 
+        type="button" 
+        onclick="document.getElementById('create-post-modal').classList.add('hidden')"
+        class="absolute top-5 right-5 w-8 h-8 rounded-full flex items-center justify-center text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition cursor-pointer"
+      >
+        <i class="fa-solid fa-xmark text-sm"></i>
+      </button>
+
+      <h3 class="font-serif text-xl font-bold text-[#263322] mb-1">Tạo Bài Viết Cộng Đồng</h3>
+      <p class="text-xs text-gray-500 mb-4">Chia sẻ trải nghiệm ăn chay, mẹo nấu ăn hữu cơ hoặc giao lưu cùng bạn bè.</p>
+
+      <form id="form-create-post" class="space-y-3.5 text-xs">
+        <div>
+          <label class="block font-bold text-[#263322] mb-1">Tiêu đề bài viết <span class="text-red-500">*</span></label>
+          <input type="text" id="post-title-input" required placeholder="Ví dụ: Bữa trưa thanh tịnh cùng bạn bè tại An Nhiên..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F5] border border-gray-200 focus:outline-none focus:border-[#7A9163]" />
+        </div>
+
+        <div>
+          <label class="block font-bold text-[#263322] mb-1">Nội dung chia sẻ <span class="text-red-500">*</span></label>
+          <textarea id="post-content-input" rows="4" required placeholder="Viết cảm nghĩ, chia sẻ công thức hoặc trải nghiệm của bạn..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F5] border border-gray-200 focus:outline-none focus:border-[#7A9163]"></textarea>
+        </div>
+
+        <div>
+          <label class="block font-bold text-[#263322] mb-1">Đường dẫn ảnh minh họa (URL)</label>
+          <input type="url" id="post-image-input" placeholder="https://images.unsplash.com/..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F5] border border-gray-200 focus:outline-none focus:border-[#7A9163]" />
+        </div>
+
+        <div>
+          <label class="block font-bold text-[#263322] mb-1">Thẻ nhãn (phân cách bởi dấu phẩy)</label>
+          <input type="text" id="post-tags-input" placeholder="Ẩm thực, Thuần chay, Ăn lành, Review..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F5] border border-gray-200 focus:outline-none focus:border-[#7A9163]" />
+        </div>
+
+        <button 
+          type="submit" 
+          id="btn-submit-create-post"
+          class="w-full py-3 rounded-full bg-[#7A9163] hover:bg-[#687e53] text-white font-bold text-xs sm:text-sm shadow-md transition cursor-pointer"
+        >
+          <i class="fa-solid fa-paper-plane mr-1"></i> Đăng Bài Viết
+        </button>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- =============================================================== -->
+  <!-- MODAL BÁO CÁO VI PHẠM (Report Violation Modal)                  -->
+  <!-- =============================================================== -->
+  <div id="report-violation-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-red-200 relative">
+      
+      <!-- Nút Đóng Modal -->
+      <button 
+        type="button" 
+        id="btn-close-report-modal"
+        class="absolute top-5 right-5 w-8 h-8 rounded-full flex items-center justify-center text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition cursor-pointer"
+      >
+        <i class="fa-solid fa-xmark text-sm"></i>
+      </button>
+
+      <div class="w-12 h-12 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center text-xl mx-auto mb-3">
+        <i class="fa-solid fa-flag"></i>
+      </div>
+
+      <h3 class="font-serif text-lg font-bold text-[#263322] text-center">Báo Cáo Nội Dung Vi Phạm</h3>
+      <p class="text-xs text-gray-500 text-center mt-1">Giữ cho cộng đồng ẩm thực thuần chay An Nhiên luôn lành mạnh, tích cực và tôn trọng lẫn nhau.</p>
+
+      <div class="mt-3 p-3 bg-gray-50 rounded-2xl border border-gray-200 text-xs">
+        <span class="text-gray-400 block text-[10px] uppercase font-bold" id="report-target-type">Bài viết</span>
+        <p id="report-target-preview" class="font-semibold text-gray-700 truncate mt-0.5">Tiêu đề bài viết...</p>
+      </div>
+
+      <form id="form-submit-report" class="mt-4 space-y-3 text-xs">
+        <input type="hidden" id="report-target-id" />
+        <input type="hidden" id="report-target-type-input" value="post" />
+
+        <div>
+          <label class="block font-bold text-[#263322] mb-1">Lý do báo cáo:</label>
+          <select id="report-reason-select" class="w-full px-3 py-2 rounded-xl bg-[#FAF9F5] border border-gray-200 focus:outline-none focus:border-red-500">
+            <option value="spam">Spam, quảng cáo không đúng nơi</option>
+            <option value="abusive">Ngôn từ công kích, khiếm nhã, thô tục</option>
+            <option value="inappropriate">Hình ảnh/video bậy bạ, phản cảm</option>
+            <option value="misleading">Thông tin sai sự thật về thuần chay</option>
+            <option value="other">Lý do khác</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block font-bold text-[#263322] mb-1">Mô tả thêm chi tiết vi phạm:</label>
+          <textarea id="report-details-input" rows="3" placeholder="Vui lòng cung cấp thêm thông tin để Admin xử lý..." class="w-full px-3 py-2 rounded-xl bg-[#FAF9F5] border border-gray-200 focus:outline-none focus:border-red-500"></textarea>
+        </div>
+
+        <button type="submit" class="w-full py-2.5 rounded-full bg-red-600 hover:bg-red-700 text-white font-bold transition shadow-xs cursor-pointer">
+          <i class="fa-solid fa-triangle-exclamation mr-1"></i> Gửi Báo Cáo Cho Admin
+        </button>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer id="footer" class="bg-[#263322] text-[#FAF9F5] py-14 sm:py-16 mt-auto">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+        
+        <div class="space-y-3 md:col-span-1">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-[#7A9163] text-white flex items-center justify-center">
+              <i class="fa-solid fa-leaf"></i>
+            </div>
+            <span class="font-serif text-xl font-bold text-white">An Nhiên</span>
+          </div>
+          <p class="text-xs text-gray-300 leading-relaxed" data-i18n="footerAbout">
+            Nhà hàng thuần chay & Tiệm bánh không trứng sữa. Nuôi dưỡng thân tâm an lạc từ nguồn nguyên liệu thực vật tự nhiên.
+          </p>
+        </div>
+
+        <div class="space-y-2 text-xs">
+          <h4 class="font-bold text-sm text-[#A3B88C] uppercase tracking-wider mb-2" data-i18n="footerHoursTitle">Giờ Phục Vụ</h4>
+          <p class="text-gray-300" data-i18n="footerHours1">Thứ Hai - Chủ Nhật: <strong>07:30 - 21:30</strong></p>
+          <p class="text-gray-300" data-i18n="footerHours2">Giao hàng: <strong>08:00 - 21:00</strong></p>
+          <p class="text-gray-400 italic" data-i18n="footerHours3">Bánh nướng ra lò đợt 1 lúc 08:30 sáng</p>
+        </div>
+
+        <div class="space-y-2 text-xs">
+          <h4 class="font-bold text-sm text-[#A3B88C] uppercase tracking-wider mb-2" data-i18n="footerContactTitle">Liên Hệ</h4>
+          <p class="text-gray-300"><i class="fa-solid fa-location-dot mr-2 text-[#7A9163]"></i> <span data-i18n="footerAddress">128 Đường Hoa Sen, Quận 1, TP. Hồ Chí Minh</span></p>
+          <p class="text-gray-300"><i class="fa-solid fa-phone mr-2 text-[#7A9163]"></i> Hotline: <strong>0908 123 456</strong></p>
+          <p class="text-gray-300"><i class="fa-solid fa-envelope mr-2 text-[#7A9163]"></i> contact@annhienvegan.vn</p>
+        </div>
+
+        <div class="space-y-3 text-xs">
+          <h4 class="font-bold text-sm text-[#A3B88C] uppercase tracking-wider mb-2" data-i18n="footerAdminTitle">Quản Trị Hệ Thống</h4>
+          <p class="text-gray-300">Dành riêng cho nhân viên điều phối và quản trị viên nhà hàng:</p>
+          <a 
+            href="admin.html" 
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#7A9163] hover:bg-[#687e53] text-white font-semibold transition"
+          >
+            <i class="fa-solid fa-shield-halved"></i>
+            <span data-i18n="adminPortal">Cổng Quản Trị (Admin)</span>
+          </a>
+        </div>
+
+      </div>
+
+      <div class="mt-12 pt-6 border-t border-white/10 text-center text-xs text-gray-400">
+        <p>© 2026 An Nhiên Vegan Kitchen & Bakery. Tất cả quyền được bảo lưu.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Container Widget Chatbot AI (Tự động khởi tạo từ js/chatbot.js) -->
+  <div id="chatbot-root"></div>
+
+  <!-- Khởi tạo Chatbot AI độc lập, đảm bảo luôn sẵn sàng 100% -->
+  <script type="module">
+    import { initChatbot } from "./js/chatbot.js";
+    function startChatbot() {
+      try {
+        initChatbot();
+      } catch (err) {
+        console.error("Lỗi khi khởi chạy Chatbot AI:", err);
+      }
+    }
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", startChatbot);
+    } else {
+      startChatbot();
+    }
+  </script>
+
+  <!-- Khởi tạo ứng dụng Khách hàng & Đa ngôn ngữ -->
+  <script type="module">
+    import { initUserApp } from "./js/user.js";
+    function startUserApp() {
+      try {
+        initUserApp();
+      } catch (err) {
+        console.error("Lỗi khi khởi chạy User App:", err);
+      }
+    }
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", startUserApp);
+    } else {
+      startUserApp();
+    }
+  </script>
+</body>
+</html>
